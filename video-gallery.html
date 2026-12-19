@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Gallery | 2D Robot Arm Learning</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #2563a6;
+      --pale: #eef5fb;
+      --ink: #243447;
+      --muted: #627386;
+      --white: #ffffff;
+      --border: #dce5ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f8fc;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 26px 20px 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.25rem); }
+    header p { margin: 0; color: #d9e7f4; }
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    nav a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 7px;
+    }
+    nav a:hover, nav a[aria-current="page"] {
+      background: var(--pale);
+      color: var(--blue);
+    }
+    main { width: min(1100px, 92%); margin: 32px auto 48px; }
+    .intro { text-align: center; margin: 0 auto 28px; max-width: 720px; }
+    .intro h2 { color: var(--navy); margin-bottom: 6px; }
+    .intro p { color: var(--muted); margin-top: 0; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 22px;
+    }
+    .video-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 5px 18px rgba(23, 50, 77, .06);
+    }
+    .video-card video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #101820;
+    }
+    .card-content { padding: 18px; }
+    .level {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--pale);
+      color: var(--blue);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .video-card h3 { margin: 10px 0 5px; color: var(--navy); }
+    .video-card p { margin: 7px 0; color: var(--muted); }
+    .duration { font-size: .88rem; font-weight: 700; color: var(--ink) !important; }
+    .missing-file {
+      margin-top: 12px;
+      padding: 9px 11px;
+      background: #fff8e8;
+      border-left: 3px solid #d69a22;
+      color: #76551a;
+      font-size: .85rem;
+    }
+    footer {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+      font-size: .9rem;
+    }
+    @media (max-width: 480px) {
+      main { width: 94%; margin-top: 22px; }
+      .card-content { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Forward Kinematics of a Simple 2D Robot Arm</h1>
+    <p>Video Gallery – Learn robotics step by step</p>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="video-gallery.html" aria-current="page">Video Gallery</a>
+    <a href="interactive-learning.html">Interactive Learning</a>
+    <a href="reflection.html">Reflection</a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h2>Explore the Learning Videos</h2>
+      <p>Choose a learning level and discover how a simple two-dimensional robot arm works, from basic movement to forward kinematics.</p>
+    </section>
+
+    <section class="gallery" aria-label="Educational videos">
+      <article class="video-card">
+        <video controls preload="metadata" playsinline>
+          <source src="videos/video1-junior-school.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-content">
+          <span class="level">Beginner</span>
+          <h3>Video 1: Let's Explore a Robot Arm!</h3>
+          <p><strong>Target audience:</strong> Junior School</p>
+          <p>Discover what a robot arm is and learn about its links, joints and basic movements through a simple cardboard demonstration.</p>
+          <p class="duration">Expected duration: 3–5 minutes</p>
+          <p class="missing-file">If the video does not play, add the MP4 file using the filename shown in the website folder structure.</p>
+        </div>
+      </article>
+
+      <article class="video-card">
+        <video controls preload="metadata" playsinline>
+          <source src="videos/video2-high-school.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-content">
+          <span class="level">Intermediate</span>
+          <h3>Video 2: Understanding Robot Arm Angles</h3>
+          <p><strong>Target audience:</strong> High School</p>
+          <p>Learn how joint angles and link lengths affect the position of a two-link robot arm, using basic trigonometry.</p>
+          <p class="duration">Expected duration: 3–5 minutes</p>
+          <p class="missing-file">The video will be available when the team adds the final MP4 file.</p>
+        </div>
+      </article>
+
+      <article class="video-card">
+        <video controls preload="metadata" playsinline>
+          <source src="videos/video3-undergraduate.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-content">
+          <span class="level">Advanced</span>
+          <h3>Video 3: Forward Kinematics Using Transformation Matrices</h3>
+          <p><strong>Target audience:</strong> Undergraduate</p>
+          <p>Explore the mathematical representation of a two-link planar robot arm using homogeneous transformation matrices.</p>
+          <p class="duration">Expected duration: 3–5 minutes</p>
+          <p class="missing-file">The video will be available when the team adds the final MP4 file.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Educational project: Forward Kinematics of a Simple 2D Robot Arm</p>
+  </footer>
+</body>
+</html>
