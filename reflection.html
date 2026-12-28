@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reflection &amp; Acknowledgment | 2D Robot Arm Learning</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #2563a6;
+      --pale: #eef5fb;
+      --ink: #243447;
+      --muted: #627386;
+      --white: #ffffff;
+      --border: #dce5ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f8fc;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 26px 20px 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.25rem); }
+    header p { margin: 0; color: #d9e7f4; }
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    nav a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 7px;
+    }
+    nav a:hover, nav a[aria-current="page"] {
+      background: var(--pale);
+      color: var(--blue);
+    }
+    main { width: min(1100px, 92%); margin: 32px auto 48px; }
+    .intro { text-align: center; margin: 0 auto 28px; max-width: 760px; }
+    .intro h2 { color: var(--navy); margin-bottom: 6px; }
+    .intro p { color: var(--muted); margin-top: 0; }
+
+    .section-block {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 5px 18px rgba(23, 50, 77, .06);
+    }
+    .section-block h3 {
+      margin: 0 0 10px;
+      color: var(--navy);
+      font-size: 1.2rem;
+    }
+    .section-block h4 {
+      margin: 16px 0 6px;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+    .section-block p {
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .section-block p:last-child { margin-bottom: 0; }
+
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .audience-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 20px 22px;
+      box-shadow: 0 5px 18px rgba(23, 50, 77, .06);
+    }
+    .level {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--pale);
+      color: var(--blue);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .audience-card h3 {
+      margin: 10px 0 6px;
+      color: var(--navy);
+      font-size: 1.08rem;
+    }
+    .audience-card p {
+      margin: 6px 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .audience-card .focus-line {
+      color: var(--ink);
+      font-size: .92rem;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .matrix-callout {
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: var(--pale);
+      border-left: 4px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      font-size: .94rem;
+      color: var(--ink);
+    }
+    .matrix-callout code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .92em;
+      background: rgba(255, 255, 255, .75);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .glossary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .glossary-controls label {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .glossary-controls input {
+      flex: 1 1 240px;
+      max-width: 380px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: .94rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    .glossary-controls input:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+    .glossary-count {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .94rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--pale);
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .bm-term { font-style: italic; color: var(--blue); font-weight: 600; }
+    .no-results {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff8e8;
+      border-left: 3px solid #d69a22;
+      color: #76551a;
+      font-size: .9rem;
+      display: none;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .two-col .section-block { margin-bottom: 0; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .team-item {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f9fbfd;
+    }
+    .team-item strong { display: block; color: var(--navy); font-size: .95rem; }
+    .team-item span { display: block; color: var(--muted); font-size: .86rem; }
+
+    ul.clean-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    ul.clean-list li {
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    ul.clean-list li:last-child { margin-bottom: 0; }
+
+    footer {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+      font-size: .9rem;
+    }
+    @media (max-width: 480px) {
+      main { width: 94%; margin-top: 22px; }
+      .section-block, .audience-card { padding: 17px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Forward Kinematics of a Simple 2D Robot Arm</h1>
+    <p>Reflection &amp; Acknowledgment – Outreach intent, lessons learned, and bilingual glossary</p>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="video-gallery.html">Video Gallery</a>
+    <a href="interactive-learning.html">Interactive Learning</a>
+    <a href="reflection.html" aria-current="page">Reflection</a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h2>Project Reflection &amp; Acknowledgment</h2>
+      <p>How our CSC4702-2 team at Universiti Putra Malaysia (UPM) adapted one core robotics concept, 2D planar forward kinematics, for junior school, high school, and undergraduate learners.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="outreach-heading">
+      <h3 id="outreach-heading">Our Outreach Intent</h3>
+      <p>This community engagement project introduces forward kinematics of a simple two-link planar robot arm in a way that matches each learner's mathematical background. Rather than jumping straight into matrix notation, we structured the platform so learners can move from physical intuition, to trigonometry, to homogeneous transformation matrices at their own pace.</p>
+      <p>To keep the materials inclusive and easy to revisit, all three educational videos pair English instruction with Bahasa Melayu subtitles, and the bilingual glossary below translates the core technical vocabulary used across the site. Everything runs offline as plain HTML, CSS, and JavaScript so classrooms without reliable internet access can still use it.</p>
+    </section>
+
+    <section class="audience-grid" aria-label="Adapting to three target audiences">
+      <article class="audience-card">
+        <span class="level">Beginner</span>
+        <h3>Junior School (Ages 13–15)</h3>
+        <p>Introduces what a robot arm is made of through physical demonstrations and everyday analogies like reaching for a cup.</p>
+        <p class="focus-line"><strong>Focus:</strong> Links, joints, simple rotation, and seeing how angle changes move the hand without heavy formulas.</p>
+      </article>
+
+      <article class="audience-card">
+        <span class="level">Intermediate</span>
+        <h3>High School &amp; Pre-University</h3>
+        <p>Connects the physical arm to a 2D coordinate plane using link lengths, joint angles, and basic right-triangle trigonometry.</p>
+        <p class="focus-line"><strong>Focus:</strong> Coordinate systems, sine and cosine components, and worked position calculations.</p>
+      </article>
+
+      <article class="audience-card">
+        <span class="level">Advanced</span>
+        <h3>Undergraduate &amp; Technical</h3>
+        <p>Formalises forward kinematics with 3 &times; 3 homogeneous transformation matrices, step-by-step multiplication, and simulation checks.</p>
+        <p class="focus-line"><strong>Focus:</strong> Relative joint angle q<sub>2</sub>, matrix chaining (T<sub>02</sub> = T<sub>01</sub> &middot; T<sub>12</sub>), non-commutativity, and geometric verification.</p>
+      </article>
+    </section>
+
+    <section class="section-block" aria-labelledby="glossary-heading">
+      <h3 id="glossary-heading">Bilingual Robotics Glossary (English / Bahasa Melayu)</h3>
+      <p>Key technical terms used across our videos and interactive simulation, paired with their Bahasa Melayu equivalents to support bilingual learning.</p>
+
+      <div class="glossary-controls">
+        <label for="glossary-search">Filter terms:</label>
+        <input type="search" id="glossary-search" placeholder="Search English or Bahasa Melayu term..." autocomplete="off">
+        <span class="glossary-count" id="glossary-count" aria-live="polite">Showing 9 of 9 terms</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="glossary-table">
+          <thead>
+            <tr>
+              <th>English Term</th>
+              <th>Bahasa Melayu</th>
+              <th>Definition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Forward Kinematics</strong></td>
+              <td class="bm-term">Kinematik Hadapan</td>
+              <td>Computing the end-effector position and orientation from known link lengths and joint angles.</td>
+            </tr>
+            <tr>
+              <td><strong>Robot Arm</strong></td>
+              <td class="bm-term">Lengan Robot</td>
+              <td>A mechanical chain of rigid links connected by movable joints to position a tool or gripper.</td>
+            </tr>
+            <tr>
+              <td><strong>Joint</strong></td>
+              <td class="bm-term">Sendi</td>
+              <td>A movable connection between two links. In our 2D arm, each revolute joint rotates in the plane.</td>
+            </tr>
+            <tr>
+              <td><strong>Link</strong></td>
+              <td class="bm-term">Pautan</td>
+              <td>A rigid segment between two joints with a fixed length, denoted a<sub>1</sub> and a<sub>2</sub>.</td>
+            </tr>
+            <tr>
+              <td><strong>End-Effector</strong></td>
+              <td class="bm-term">Efektor Hujung</td>
+              <td>The tip of the final link where a gripper, pen, or sensor interacts with the workspace.</td>
+            </tr>
+            <tr>
+              <td><strong>Transformation Matrix</strong></td>
+              <td class="bm-term">Matriks Transformasi</td>
+              <td>A 3 &times; 3 homogeneous matrix that combines 2D rotation and translation into one multiplication step.</td>
+            </tr>
+            <tr>
+              <td><strong>Joint Angle</strong></td>
+              <td class="bm-term">Sudut Sendi</td>
+              <td>The rotation angle at a joint. Angle q<sub>1</sub> is measured from the base x-axis; q<sub>2</sub> is measured relative to Link 1.</td>
+            </tr>
+            <tr>
+              <td><strong>Degrees of Freedom (DOF)</strong></td>
+              <td class="bm-term">Darjah Kebebasan</td>
+              <td>The number of independent motions a mechanism can perform. A two-link planar arm has 2 DOF.</td>
+            </tr>
+            <tr>
+              <td><strong>Workspace</strong></td>
+              <td class="bm-term">Ruang Kerja</td>
+              <td>The set of all points the end-effector can reach, bounded between |a<sub>1</sub> &minus; a<sub>2</sub>| and a<sub>1</sub> + a<sub>2</sub>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="no-results" id="glossary-empty">No glossary terms match your search. Try clearing the filter box.</p>
+    </section>
+
+    <div class="two-col">
+      <section class="section-block" aria-labelledby="challenges-heading">
+        <h3 id="challenges-heading">Challenges &amp; Solutions</h3>
+        <h4>Matching depth to three audiences</h4>
+        <p>The hardest design choice was explaining the same two-link arm three different ways without losing accuracy or overwhelming beginners. We solved this by progressing in clear layers: physical reach in Video 1, trigonometry in Video 2, and homogeneous transformation matrices in Video 3.</p>
+        <h4>Coordinating video and web assets</h4>
+        <p>Splitting three videos, four HTML pages, and bilingual subtitles across six members required consistent styling, file naming, and offline-safe code. We standardised on one shared colour palette and navigation bar so every page works cleanly inside a local folder or on GitHub Pages.</p>
+      </section>
+
+      <section class="section-block" aria-labelledby="undergrad-heading">
+        <h3 id="undergrad-heading">Undergraduate Audience Reflection</h3>
+        <p>Preparing the undergraduate segment highlighted why students often treat homogeneous transformation matrices as abstract algebra. The most effective fix was pairing every matrix entry with a concrete geometry check.</p>
+        <div class="matrix-callout">
+          <strong>Sanity check used in Video 3:</strong> With <code>a1 = 10</code>, <code>a2 = 7</code>, <code>q1 = 60&deg;</code>, and <code>q2 = 30&deg;</code>, multiplying <code>T01 &middot; T12</code> places Joint 2 at <code>(5.00, 8.66)</code> and the end-effector at <code>(5.00, 15.66)</code>. Because <code>q1 + q2 = 90&deg;</code>, Link 2 points straight up, adding 7 directly to y<sub>2</sub>.
+        </div>
+        <p>We learned that technical communication takes more than correct equations. Showing why matrix order matters (<code>T01 &middot; T12 &ne; T12 &middot; T01</code>) and why <code>T12</code> uses only the relative angle <code>q2</code> helps undergraduate viewers catch real implementation mistakes early.</p>
+      </section>
+    </div>
+
+    <section class="section-block" aria-labelledby="ack-heading">
+      <h3 id="ack-heading">Acknowledgment</h3>
+      <p>We thank our lecturer, <strong>Ts. Dr. Nazleen Syahira binti Mohd Suhaimi</strong>, for her guidance and support throughout <strong>CSC4702-2 Robotics System Development</strong> at <strong>Universiti Putra Malaysia (UPM)</strong>. We also appreciate the teamwork of all six group members who contributed videos, educational content, simulations, and documentation.</p>
+
+      <div class="team-grid" aria-label="Project team members">
+        <div class="team-item">
+          <strong>Nurul Samehaah binti Nordin</strong>
+          <span>Matric: 210071 &middot; Member 6 (Video 3 &amp; Website Integration)</span>
+        </div>
+        <div class="team-item">
+          <strong>Syafi Athar Aidan</strong>
+          <span>Matric: 218319 &middot; Member 2 (Video 1 &amp; Video Gallery)</span>
+        </div>
+        <div class="team-item">
+          <strong>Aryasatya Dhafa Alif</strong>
+          <span>Matric: 218332 &middot; Member 1 (Video 1 &amp; Home Page)</span>
+        </div>
+        <div class="team-item">
+          <strong>Rifli Faizullah</strong>
+          <span>Matric: 218714 &middot; Member 5 (Video 3 &amp; Reflection Page)</span>
+        </div>
+        <div class="team-item">
+          <strong>Fadhie Zen</strong>
+          <span>Member 3 (Video 2 &amp; Interactive Simulation) &middot; Matric TBC</span>
+        </div>
+        <div class="team-item">
+          <strong>Maryam</strong>
+          <span>Member 4 (Video 2 &amp; Learning Content) &middot; Full Name &amp; Matric TBC</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="refs-heading">
+      <h3 id="refs-heading">References</h3>
+      <ul class="clean-list">
+        <li>Craig, J. J. (2018). <em>Introduction to Robotics: Mechanics and Control</em> (4th ed.). Pearson.</li>
+        <li>Spong, M. W., Hutchinson, S., &amp; Vidyasagar, M. (2020). <em>Robot Modeling and Control</em> (2nd ed.). Wiley.</li>
+        <li>Siciliano, B., Sciavicco, L., Villani, L., &amp; Oriolo, G. (2009). <em>Robotics: Modelling, Planning and Control</em>. Springer.</li>
+        <li>MDN Web Docs. <em>HTML, CSS, JavaScript, and Canvas API documentation</em>. Mozilla.</li>
+        <li>CSC4702-2 Lecture Notes: <em>Forward Kinematics and Homogeneous Transformation Matrices</em>. Universiti Putra Malaysia (UPM).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Educational project: Forward Kinematics of a Simple 2D Robot Arm</p>
+  </footer>
+
+  <script>
+    (function () {
+      var input = document.getElementById('glossary-search');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#glossary-table tbody tr'));
+      var countEl = document.getElementById('glossary-count');
+      var emptyEl = document.getElementById('glossary-empty');
+      if (!input || !rows.length || !countEl || !emptyEl) return;
+
+      var total = rows.length;
+      function updateFilter() {
+        var query = input.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (row) {
+          var match = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+          row.style.display = match ? '' : 'none';
+          if (match) visible += 1;
+        });
+        countEl.textContent = 'Showing ' + visible + ' of ' + total + ' terms';
+        emptyEl.style.display = visible === 0 ? 'block' : 'none';
+      }
+
+      input.addEventListener('input', updateFilter);
+    })();
+  </script>
+</body>
+</html>
