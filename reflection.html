@@ -6,47 +6,58 @@
   <title>Reflection and Acknowledgment | 2D Robot Arm Learning</title>
   <style>
     :root {
-      --navy: #17324d;
-      --blue: #2563a6;
-      --blue-strong: #1e4f8a;
-      --pale: #eef5fb;
-      --hover-pale: #d9e7f4;
-      --ink: #243447;
-      --ink-secondary: #4a5c6e;
-      --white: #ffffff;
-      --ground: #f5f8fc;
-      --border: #dce5ee;
-      --control-border: #6c8094;
-      --warn: #9a3412;
-      --warn-bg: #fff7ed;
-      --mono: Consolas, "Courier New", monospace;
+      --ground: #f7f9fc;
+      --surface: #ffffff;
+      --blueprint: #edf4fc;
+      --blueprint-hover: #dde9f7;
+      --navy: #0f2439;
+      --ink: #1e2d3d;
+      --ink-muted: #4a5d70;
+      --cobalt: #1b4f91;
+      --cobalt-hover: #163f75;
+      --copper: #9a3412;
+      --copper-bg: #fff7ed;
+      --hairline: rgba(15, 36, 57, 0.11);
+      --bezel-bg: rgba(15, 36, 57, 0.035);
+      --control-border: #64788c;
+      --radius-shell: 20px;
+      --radius-core: 14px;
+      --radius-control: 10px;
+      --shadow-plate: 0 22px 48px -24px rgba(15, 36, 57, 0.22);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: "Aptos Display", "Bahnschrift", "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-body: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
     }
 
     body {
       margin: 0;
-      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-family: var(--font-body);
       background: var(--ground);
       color: var(--ink);
       line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Base interaction affordances (R-32, R-39) */
+    /* Base interaction affordances */
     a[href],
     button:not(:disabled),
-    summary,
+    input[type="range"],
     label[for] {
       cursor: pointer;
     }
     button:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.55;
     }
     :focus-visible {
       outline: 3px solid var(--navy);
@@ -55,158 +66,236 @@
 
     .skip-link {
       position: absolute;
-      left: 12px;
-      top: -60px;
+      left: 16px;
+      top: -64px;
+      z-index: 100;
       background: var(--navy);
-      color: var(--white);
+      color: var(--surface);
       padding: 10px 16px;
-      border-radius: 6px;
+      border-radius: var(--radius-control);
       font-weight: 700;
       text-decoration: none;
-      z-index: 100;
     }
     .skip-link:focus-visible {
       top: 12px;
-      outline-color: var(--white);
+      outline-color: var(--cobalt);
     }
 
-    /* Shared site header, nav, and footer matching video-gallery.html */
-    header {
-      background: var(--navy);
-      color: var(--white);
-      padding: 28px 20px 24px;
-      text-align: center;
+    /* Single-row architectural top bar (max 80px desktop) */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
     }
-    header h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.45rem, 3.8vw, 2.2rem);
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
-    header p {
-      margin: 0;
-      color: var(--hover-pale);
-      font-size: clamp(0.92rem, 1.8vw, 1.02rem);
-    }
-
-    nav {
+    .header-inner {
+      width: min(1240px, 92%);
+      margin: 0 auto;
+      min-height: 68px;
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 0;
     }
-    nav a {
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      min-height: 44px;
+      padding-right: 4px;
+    }
+    .brand-link svg {
+      flex-shrink: 0;
+    }
+
+    nav.site-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    nav.site-nav a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border-bottom: 2px solid transparent;
       color: var(--navy);
       text-decoration: none;
+      font-size: 0.93rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    nav.site-nav a:hover {
+      background: var(--blueprint);
+      color: var(--cobalt);
+    }
+    nav.site-nav a:active {
+      background: var(--blueprint-hover);
+      transform: scale(0.98);
+    }
+    nav.site-nav a[aria-current="page"] {
+      background: var(--blueprint);
+      color: var(--cobalt);
+      border-bottom-color: var(--cobalt);
       font-weight: 700;
-      font-size: 0.95rem;
-      padding: 8px 16px;
-      border-radius: 6px;
-      border-bottom: 3px solid transparent;
-    }
-    nav a:hover {
-      background: var(--pale);
-      color: var(--blue-strong);
-    }
-    nav a:active {
-      background: var(--hover-pale);
-    }
-    nav a[aria-current="page"] {
-      background: var(--pale);
-      color: var(--blue-strong);
-      border-bottom-color: var(--blue-strong);
     }
 
     main {
-      width: min(1120px, 92%);
+      width: min(1240px, 92%);
       margin: 0 auto;
-      padding: 40px 0 64px;
+      padding: 40px 0 72px;
     }
 
     section + section {
-      margin-top: 56px;
+      margin-top: 84px;
     }
 
-    h2 {
-      margin: 0 0 12px;
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
       color: var(--navy);
-      font-size: clamp(1.3rem, 2.6vw, 1.65rem);
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.025em;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.15rem);
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 2.7vw, 2.05rem);
+      line-height: 1.16;
+      font-weight: 700;
     }
     h3 {
-      margin: 0 0 8px;
-      color: var(--navy);
-      font-size: 1.08rem;
-      line-height: 1.3;
+      font-size: 1.12rem;
+      line-height: 1.28;
+      font-weight: 700;
     }
     p {
-      margin: 0 0 14px;
-      max-width: 68ch;
-    }
-    p:last-child { margin-bottom: 0; }
-    .lead-copy {
-      font-size: clamp(1rem, 1.7vw, 1.08rem);
-      color: var(--ink);
-    }
-    .muted {
-      color: var(--ink-secondary);
-      font-size: 0.94rem;
+      margin: 0;
+      max-width: 62ch;
     }
 
-    /* Section 1: Asymmetric lead + single elevated focal kinematic proof panel (R-12) */
-    .hero-split {
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section 1: Asymmetric Editorial Hero + Double-Bezel Interactive Workbench */
+    .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      gap: 40px;
-      align-items: start;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.28fr);
+      gap: 48px;
+      align-items: center;
     }
-    .outreach-lead {
-      padding-top: 8px;
+    .hero-copy {
+      padding: 8px 0;
     }
-    .outreach-lead h2 {
-      font-size: clamp(1.5rem, 3.2vw, 2.05rem);
-      margin-bottom: 16px;
+    .hero-sub {
+      margin-top: 20px;
+      font-size: clamp(1.02rem, 1.5vw, 1.14rem);
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 44ch;
     }
-    .meta-line {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 0.92rem;
-      color: var(--ink-secondary);
-    }
-    .meta-line strong { color: var(--navy); }
-
-    .proof-panel {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(23, 50, 77, 0.08);
-    }
-    .proof-header {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-top: 28px;
     }
-    .proof-header h3 { margin: 0; }
-    .proof-spec {
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-control);
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--cobalt);
+      color: var(--surface);
+      border: 1px solid var(--cobalt);
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--navy);
+      border: 1px solid var(--control-border);
+    }
+    .btn-secondary:hover {
+      background: var(--blueprint);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+    .btn-primary:active,
+    .btn-secondary:active,
+    .preset-btn:active,
+    .filter-btn:active,
+    .reset-btn:active {
+      transform: scale(0.98);
     }
 
-    .preset-group {
+    .hero-colophon {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Double-Bezel machined plate enclosure */
+    .bezel-shell {
+      background: var(--bezel-bg);
+      border: 1px solid rgba(15, 36, 57, 0.08);
+      border-radius: var(--radius-shell);
+      padding: 6px;
+      box-shadow: var(--shadow-plate);
+    }
+    .bezel-core {
+      background: var(--surface);
+      border: 1px solid rgba(15, 36, 57, 0.08);
+      border-radius: var(--radius-core);
+      padding: 20px;
+    }
+
+    .workbench-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+    .workbench-head h2 {
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    .arm-spec {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -214,478 +303,613 @@
     }
     .preset-btn {
       min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--control-border);
-      background: var(--white);
+      background: var(--surface);
       color: var(--navy);
-      font-family: inherit;
+      font-family: var(--font-body);
       font-size: 0.86rem;
       font-weight: 700;
-      line-height: 1.25;
-      text-align: left;
+      white-space: nowrap;
     }
     .preset-btn:hover {
-      background: var(--pale);
-      border-color: var(--blue-strong);
-    }
-    .preset-btn:active {
-      background: var(--hover-pale);
+      background: var(--blueprint);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
     }
     .preset-btn[aria-pressed="true"] {
-      background: var(--blue-strong);
-      border-color: var(--blue-strong);
-      color: var(--white);
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
     }
-    .preset-btn.wrong-btn[aria-pressed="true"] {
-      background: var(--warn);
-      border-color: var(--warn);
-      color: var(--white);
+    .preset-btn.wrong-toggle[aria-pressed="true"] {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: var(--surface);
     }
 
-    .proof-body {
+    .workbench-body {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
       gap: 18px;
       align-items: center;
     }
-    .schematic-wrap {
+
+    .plate-svg-wrap {
       background: var(--ground);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 6px;
     }
-    .schematic-wrap svg {
+    .plate-svg-wrap svg {
       display: block;
       width: 100%;
       height: auto;
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .preset-btn,
-      .filter-btn,
-      nav a {
-        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-      }
-      #arm-link1,
-      #arm-link2 {
-        transition: x1 280ms ease, y1 280ms ease, x2 280ms ease, y2 280ms ease, stroke 200ms ease;
-      }
-      #arm-joint2,
-      #arm-tip {
-        transition: cx 280ms ease, cy 280ms ease, fill 200ms ease, stroke 200ms ease;
-      }
-    }
 
-    .matrix-box {
-      font-size: 0.88rem;
+    .workbench-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .matrix-label {
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .slider-label-row label {
       font-weight: 700;
       color: var(--navy);
-      margin-bottom: 6px;
     }
-    .matrix-label.is-wrong {
-      color: var(--warn);
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cobalt);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 28px;
+      accent-color: var(--cobalt);
+      margin: 0;
+    }
+
+    .matrix-panel {
+      border-top: 1px solid var(--hairline);
+      padding-top: 12px;
+    }
+    .matrix-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .matrix-title.is-wrong {
+      color: var(--copper);
     }
     .matrix-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-      padding: 10px 12px;
-      background: var(--pale);
-      border-left: 3px solid var(--blue-strong);
-      border-right: 3px solid var(--blue-strong);
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 0.84rem;
+      gap: 4px 6px;
+      padding: 9px 11px;
+      background: var(--blueprint);
+      border-left: 2px solid var(--cobalt);
+      border-right: 2px solid var(--cobalt);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
       text-align: right;
       color: var(--navy);
-      margin-bottom: 10px;
     }
     .matrix-grid.is-wrong {
-      background: var(--warn-bg);
-      border-left-color: var(--warn);
-      border-right-color: var(--warn);
-      color: var(--warn);
+      background: var(--copper-bg);
+      border-left-color: var(--copper);
+      border-right-color: var(--copper);
+      color: var(--copper);
     }
-    .coords-readout {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--ink);
-      margin-bottom: 8px;
-      line-height: 1.5;
-    }
-    .proof-note {
-      font-size: 0.88rem;
-      color: var(--ink-secondary);
-      line-height: 1.5;
-      margin: 0;
-    }
-    .proof-note.is-wrong {
-      color: var(--warn);
-    }
-
-    /* Section 2: Stepped horizontal audience ladder (R-05, R-14) */
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px 24px;
-      margin-bottom: 18px;
-    }
-    .section-head h2 { margin: 0; }
-    .section-head p { margin: 0; }
-
-    .audience-ladder {
-      border-top: 2px solid var(--navy);
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .audience-row {
+    .readout-strip {
       display: grid;
-      grid-template-columns: 76px minmax(0, 260px) minmax(0, 1fr);
-      gap: 14px 28px;
-      padding: 22px 16px;
-      border-bottom: 1px solid var(--border);
-      align-items: baseline;
-    }
-    .audience-row.is-highlight {
-      background: var(--pale);
-      border-bottom-color: var(--control-border);
-    }
-    .step-num {
-      font-family: var(--mono);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--blue-strong);
-      line-height: 1;
-    }
-    .audience-meta h3 {
-      margin: 0 0 2px;
-      font-size: 1.12rem;
-    }
-    .audience-level {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-secondary);
-    }
-    .audience-detail p {
-      margin: 0;
-      max-width: 65ch;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
-    .audience-detail p + p {
-      margin-top: 6px;
-      font-size: 0.92rem;
-      color: var(--ink-secondary);
+    .readout-strip strong {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .workbench-note {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+    .workbench-note.is-wrong {
+      color: var(--copper);
+      font-weight: 600;
     }
 
-    /* Section 3: Bilingual glossary with category filters & empty state (R-27) */
-    .glossary-toolbar {
+    /* Section Headers (vertical stack, zero split-header clutter) */
+    .section-intro {
+      margin-bottom: 28px;
+      max-width: 62ch;
+    }
+    .section-intro p {
+      margin-top: 8px;
+      color: var(--ink-muted);
+      font-size: 1rem;
+    }
+
+    /* Section 2: Asymmetric 1+2 Audience Architecture (3 items -> 3 exact cells) */
+    .audience-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .audience-feature-shell {
+      background: rgba(27, 79, 145, 0.06);
+      border: 1px solid rgba(27, 79, 145, 0.14);
+      border-radius: var(--radius-shell);
+      padding: 6px;
+      display: flex;
+    }
+    .audience-feature {
+      background: var(--blueprint);
+      border: 1px solid rgba(27, 79, 145, 0.14);
+      border-radius: var(--radius-core);
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%;
+    }
+    .tier-index {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cobalt);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .audience-feature h3 {
+      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+      margin-bottom: 10px;
+    }
+    .audience-feature p {
+      color: var(--ink);
+      font-size: 0.98rem;
+    }
+    .formula-strip {
+      background: var(--surface);
+      border: 1px solid rgba(27, 79, 145, 0.16);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--navy);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-strip span {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .audience-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .audience-plate {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-core);
+      padding: 24px 26px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .audience-plate .tier-index {
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .audience-plate h3 {
+      margin-bottom: 8px;
+      font-size: 1.18rem;
+    }
+    .audience-plate p {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* Section 3: Interactive Bilingual Robotics Dictionary Grid */
+    .glossary-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       gap: 14px 20px;
-      margin: 18px 0 16px;
+      margin-bottom: 22px;
     }
-    .search-field {
-      flex: 1 1 250px;
-      max-width: 380px;
+    .search-block {
+      flex: 1 1 260px;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .search-field label {
-      display: block;
-      font-size: 0.88rem;
+    .search-block label {
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--navy);
-      margin-bottom: 5px;
     }
-    .search-field input {
+    .search-block input {
       width: 100%;
       min-height: 44px;
-      padding: 9px 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--control-border);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.95rem;
+      background: var(--surface);
       color: var(--ink);
-      background: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+    }
+    .search-block input::placeholder {
+      color: var(--ink-muted);
     }
 
-    .filter-group {
+    .filter-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
     }
     .filter-btn {
       min-height: 44px;
       padding: 8px 14px;
-      border-radius: 6px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--control-border);
-      background: var(--white);
+      background: var(--surface);
       color: var(--navy);
-      font-family: inherit;
+      font-family: var(--font-body);
       font-size: 0.88rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .filter-btn:hover {
-      background: var(--pale);
-      border-color: var(--blue-strong);
-    }
-    .filter-btn:active {
-      background: var(--hover-pale);
+      background: var(--blueprint);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
     }
     .filter-btn[aria-pressed="true"] {
       background: var(--navy);
       border-color: var(--navy);
-      color: var(--white);
-    }
-    .glossary-count {
-      margin-left: auto;
-      font-size: 0.88rem;
-      color: var(--ink-secondary);
-      align-self: center;
+      color: var(--surface);
     }
 
-    .glossary-surface {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+    .glossary-count {
+      margin-left: auto;
+      align-self: center;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
-    table.glossary-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.94rem;
+
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
-    table.glossary-table th,
-    table.glossary-table td {
-      text-align: left;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+    .dict-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-core);
+      padding: 20px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    table.glossary-table thead th {
-      background: var(--pale);
-      color: var(--navy);
+    .dict-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.79rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .dict-symbol {
+      font-family: var(--font-mono);
       font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
     }
-    table.glossary-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-    .bm-term {
-      color: var(--blue-strong);
-      font-style: italic;
+    .dict-topic {
+      color: var(--ink-muted);
       font-weight: 600;
     }
-    .term-cat {
-      font-size: 0.84rem;
-      color: var(--ink-secondary);
-      white-space: nowrap;
+    .dict-card h3 {
+      font-size: 1.06rem;
+      margin-top: 4px;
+    }
+    .dict-bm {
+      font-size: 0.92rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-top: -4px;
+    }
+    .dict-def {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.52;
     }
 
     .empty-state {
       display: none;
-      padding: 24px 20px;
-      background: var(--warn-bg);
-      border-top: 2px solid var(--warn);
-      color: var(--warn);
+      margin-top: 16px;
+      padding: 24px 22px;
+      background: var(--copper-bg);
+      border: 1px solid var(--copper);
+      border-radius: var(--radius-core);
+      color: var(--copper);
     }
     .empty-state p {
-      margin: 0 0 12px;
-      font-weight: 600;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
     .reset-btn {
       min-height: 44px;
       padding: 8px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--warn);
-      background: var(--white);
-      color: var(--warn);
-      font-family: inherit;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--copper);
+      background: var(--surface);
+      color: var(--copper);
+      font-family: var(--font-body);
       font-size: 0.9rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .reset-btn:hover {
-      background: var(--warn);
-      color: var(--white);
+      background: var(--copper);
+      color: var(--surface);
     }
 
-    /* Section 4: Editorial 2-column split (no boxes, hairline divider) */
-    .editorial-split {
+    /* Section 4: Open-Canvas Editorial Field Notes */
+    .field-notes {
+      border-top: 2px solid var(--navy);
+      padding-top: 34px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 32px 48px;
-      padding-top: 28px;
-      border-top: 2px solid var(--navy);
+      gap: 40px 56px;
     }
-    .editorial-col + .editorial-col {
-      padding-left: 48px;
-      border-left: 1px solid var(--border);
+    .notes-col h2 {
+      margin-bottom: 18px;
     }
-    .editorial-col h3 {
-      margin-top: 18px;
+    .notes-col h3 {
       font-size: 1rem;
+      margin: 20px 0 6px;
     }
-    .editorial-col code {
-      font-family: var(--mono);
-      font-size: 0.9em;
-      background: var(--pale);
+    .notes-col p {
+      font-size: 0.96rem;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .notes-col code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--blueprint);
       color: var(--navy);
       padding: 1px 5px;
-      border-radius: 3px;
+      border-radius: 4px;
     }
-
-    /* Section 5: Acknowledgment & hairline team roster */
-    .ack-section {
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
-    }
-    .team-roster {
+    .check-summary {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px 24px;
-      margin: 22px 0 0;
-      padding: 0;
-      list-style: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
     }
-    .team-roster li {
-      padding: 12px 0;
-      border-top: 1px solid var(--control-border);
-    }
-    .member-name {
+    .check-item strong {
       display: block;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .check-item span {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--navy);
-      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
     }
-    .member-meta {
+    .check-item.is-wrong span {
+      color: var(--copper);
+    }
+
+    /* Section 5: Colophon (Acknowledgment, Team, References) */
+    .colophon {
+      border-top: 1px solid var(--hairline);
+      padding-top: 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 40px 56px;
+    }
+    .colophon p {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .team-list {
+      list-style: none;
+      margin: 22px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 24px;
+    }
+    .team-list li {
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+    }
+    .team-name {
       display: block;
-      color: var(--ink-secondary);
-      font-size: 0.87rem;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--navy);
+    }
+    .team-role {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
       margin-top: 2px;
     }
 
-    /* Section 6: Compact numbered references */
-    .refs-section {
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
-    }
     ol.ref-list {
-      margin: 12px 0 0;
-      padding-left: 22px;
-      max-width: 72ch;
+      margin: 14px 0 0;
+      padding-left: 20px;
     }
     ol.ref-list li {
-      margin-bottom: 8px;
-      color: var(--ink);
-      font-size: 0.94rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      line-height: 1.5;
     }
-    ol.ref-list li:last-child { margin-bottom: 0; }
+    ol.ref-list li em {
+      color: var(--ink);
+    }
 
     footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
       padding: 20px 16px;
       text-align: center;
-      color: var(--ink-secondary);
-      border-top: 1px solid var(--border);
-      background: var(--white);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
     }
     footer p {
       margin: 0 auto;
       max-width: none;
     }
 
-    /* Tablet breakpoint (640px to 960px) */
-    @media (max-width: 960px) {
-      main { padding: 32px 0 52px; }
-      section + section { margin-top: 44px; }
-      .hero-split {
+    /* Motion choreography (GPU transform + opacity only, respects user preference) */
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-primary,
+      .btn-secondary,
+      .preset-btn,
+      .filter-btn,
+      .reset-btn,
+      nav.site-nav a {
+        transition: background-color 180ms var(--ease-out),
+                    border-color 180ms var(--ease-out),
+                    color 180ms var(--ease-out),
+                    transform 160ms var(--ease-out);
+      }
+      .reveal-ready {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+      }
+      .reveal-ready.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tablet & compact laptop breakpoint (640px to 1020px) */
+    @media (max-width: 1020px) {
+      .hero-grid {
         grid-template-columns: 1fr;
-        gap: 28px;
+        gap: 32px;
       }
-      .audience-row {
-        grid-template-columns: 56px minmax(0, 1fr);
-        gap: 8px 18px;
-      }
-      .audience-detail {
-        grid-column: 2;
-      }
-      .editorial-split {
+      .audience-asymmetric {
         grid-template-columns: 1fr;
-        gap: 28px;
       }
-      .editorial-col + .editorial-col {
-        padding-left: 0;
-        padding-top: 24px;
-        border-left: none;
-        border-top: 1px solid var(--border);
-      }
-      .team-roster {
+      .dict-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .field-notes,
+      .colophon {
+        grid-template-columns: 1fr;
+        gap: 32px;
       }
     }
 
     /* Mobile breakpoint (< 640px) */
     @media (max-width: 639px) {
-      header { padding: 20px 14px 18px; }
-      nav {
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 0 12px;
+      }
+      .brand-link {
+        justify-content: center;
+      }
+      nav.site-nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
-        padding: 10px 12px;
       }
-      nav a {
-        padding: 8px 10px;
+      nav.site-nav a {
         font-size: 0.88rem;
+        padding: 8px 10px;
       }
       main {
-        width: 94%;
-        padding: 24px 0 40px;
+        width: 92%;
+        padding: 24px 0 52px;
       }
-      section + section { margin-top: 34px; }
-      .proof-panel { padding: 16px; }
-      .proof-body {
+      section + section {
+        margin-top: 56px;
+      }
+      .hero-actions {
+        flex-direction: column;
+      }
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+      .bezel-core {
+        padding: 14px;
+      }
+      .workbench-body {
         grid-template-columns: 1fr;
-        gap: 14px;
       }
-      .audience-row {
-        grid-template-columns: 1fr;
-        gap: 6px;
-        padding: 16px 12px;
+      .audience-feature {
+        padding: 22px 20px;
       }
-      .audience-detail { grid-column: auto; }
+      .audience-plate {
+        padding: 20px;
+      }
       .glossary-count {
         margin-left: 0;
         width: 100%;
       }
-      /* Reflow table into stacked definition blocks (zero horizontal overflow) */
-      table.glossary-table thead { display: none; }
-      table.glossary-table,
-      table.glossary-table tbody,
-      table.glossary-table tr,
-      table.glossary-table td {
-        display: block;
-        width: 100%;
+      .dict-grid {
+        grid-template-columns: 1fr;
       }
-      table.glossary-table tr {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--border);
-      }
-      table.glossary-table tbody tr:last-child { border-bottom: none; }
-      table.glossary-table td {
-        padding: 3px 0;
-        border-bottom: none;
-      }
-      table.glossary-table td::before {
-        content: attr(data-label) ": ";
-        font-weight: 700;
-        color: var(--navy);
-        font-size: 0.84rem;
-      }
-      .team-roster {
+      .team-list,
+      .check-summary {
         grid-template-columns: 1fr;
       }
     }
@@ -694,147 +918,185 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header>
-    <h1>Forward Kinematics of a Simple 2D Robot Arm</h1>
-    <p>Reflection, Bilingual Glossary, and Project Acknowledgment</p>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#0f2439"/>
+          <line x1="7" y1="21" x2="15" y2="12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="15" y1="12" x2="21" y2="7" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="7" cy="21" r="2.2" fill="#ffffff"/>
+          <circle cx="15" cy="12" r="2.2" fill="#0f2439" stroke="#ffffff" stroke-width="1.6"/>
+          <circle cx="21" cy="7" r="2.2" fill="#93c5fd"/>
+        </svg>
+        <span>2D Robot Arm Learning</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html">Interactive Learning</a>
+        <a href="reflection.html" aria-current="page">Reflection</a>
+      </nav>
+    </div>
   </header>
 
-  <nav aria-label="Main navigation">
-    <a href="index.html">Home</a>
-    <a href="video-gallery.html">Video Gallery</a>
-    <a href="interactive-learning.html">Interactive Learning</a>
-    <a href="reflection.html" aria-current="page">Reflection</a>
-  </nav>
-
   <main id="main-content">
-    <section class="hero-split" aria-labelledby="outreach-heading">
-      <div class="outreach-lead">
-        <h2 id="outreach-heading">Making Forward Kinematics Clear Across Three Learning Levels</h2>
-        <p class="lead-copy">Our CSC4702-2 group at Universiti Putra Malaysia built this outreach website so learners can meet the same two-link planar robot arm at their own pace. Instead of starting with 3 &times; 3 matrices on day one, the site steps from physical movement, to basic trigonometry, to homogeneous transformation matrices.</p>
-        <p>Every video pairs English instruction with Bahasa Melayu subtitles, and the searchable glossary below translates core robotics terms side by side. All pages run offline as plain HTML, CSS, and JavaScript with zero external dependencies.</p>
-        <p class="meta-line"><strong>Course:</strong> CSC4702-2 Robotics System Development, UPM<br><strong>Page author:</strong> Rifli Faizullah (218714), Member 5</p>
+    <section class="hero-grid" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Forward Kinematics Across Three Audiences</h1>
+        <p class="hero-sub">Reflection, bilingual robotics glossary, and live homogeneous matrix verification for our UPM CSC4702-2 two-link planar robot arm outreach project.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#glossary">Explore Glossary</a>
+          <a class="btn-secondary" href="#field-notes">Read Field Notes</a>
+        </div>
+        <p class="hero-colophon">UPM CSC4702-2 &middot; Rifli Faizullah (218714), Member 5 &middot; 100% offline HTML, CSS, and JavaScript</p>
       </div>
 
-      <aside class="proof-panel" aria-labelledby="proof-heading">
-        <div class="proof-header">
-          <h3 id="proof-heading">Video 3 Kinematic Check</h3>
-          <span class="proof-spec">a<sub>1</sub> = 10, a<sub>2</sub> = 7</span>
-        </div>
-
-        <div class="preset-group" role="group" aria-label="Select worked matrix example">
-          <button type="button" class="preset-btn" data-preset="ex1" aria-pressed="true">60&deg;, 30&deg; (T<sub>01</sub>&middot;T<sub>12</sub>)</button>
-          <button type="button" class="preset-btn" data-preset="ex2" aria-pressed="false">30&deg;, 45&deg; (T<sub>01</sub>&middot;T<sub>12</sub>)</button>
-          <button type="button" class="preset-btn wrong-btn" data-preset="wrong" aria-pressed="false">60&deg;, 30&deg; Wrong (T<sub>12</sub>&middot;T<sub>01</sub>)</button>
-        </div>
-
-        <div class="proof-body">
-          <div class="schematic-wrap">
-            <svg id="arm-svg" viewBox="0 0 320 260" width="320" height="260" role="img" aria-labelledby="arm-svg-title arm-svg-desc">
-              <title id="arm-svg-title">2D planar two-link robot arm diagram</title>
-              <desc id="arm-svg-desc">Link 1 (length 10) and Link 2 (length 7) plotted in base coordinates with origin at (0, 0). Use the preset buttons to compare correct T01 times T12 results with the incorrect T12 times T01 order.</desc>
-
-              <!-- Axes -->
-              <line x1="70" y1="222" x2="296" y2="222" stroke="#6c8094" stroke-width="1.5"/>
-              <line x1="70" y1="222" x2="70" y2="18" stroke="#6c8094" stroke-width="1.5"/>
-              <text x="292" y="240" font-size="11" fill="#4a5c6e" font-family="Arial, sans-serif" text-anchor="end">+x</text>
-              <text x="58" y="26" font-size="11" fill="#4a5c6e" font-family="Arial, sans-serif" text-anchor="end">+y</text>
-              <text x="64" y="238" font-size="10" fill="#4a5c6e" font-family="Consolas, monospace" text-anchor="end">(0,0)</text>
-
-              <!-- Dashed reference of correct (60, 30) arm, shown only in wrong-order comparison -->
-              <g id="ghost-correct" opacity="0">
-                <line x1="70" y1="222" x2="127.5" y2="122.4" stroke="#6c8094" stroke-width="2.5" stroke-dasharray="5 4"/>
-                <line x1="127.5" y1="122.4" x2="127.5" y2="41.9" stroke="#6c8094" stroke-width="2.5" stroke-dasharray="5 4"/>
-                <circle cx="127.5" cy="41.9" r="4.5" fill="none" stroke="#6c8094" stroke-width="2"/>
-                <text x="136" y="40" font-size="10" fill="#4a5c6e" font-family="Consolas, monospace">Expected (5.00, 15.66)</text>
-              </g>
-
-              <!-- Active arm links -->
-              <line id="arm-link1" x1="70" y1="222" x2="127.5" y2="122.4" stroke="#17324d" stroke-width="6" stroke-linecap="round"/>
-              <line id="arm-link2" x1="127.5" y1="122.4" x2="127.5" y2="41.9" stroke="#2563a6" stroke-width="5" stroke-linecap="round"/>
-
-              <!-- Joints and end-effector -->
-              <circle cx="70" cy="222" r="6" fill="#17324d"/>
-              <circle id="arm-joint2" cx="127.5" cy="122.4" r="5" fill="#ffffff" stroke="#17324d" stroke-width="2.5"/>
-              <circle id="arm-tip" cx="127.5" cy="41.9" r="5.5" fill="#2563a6" stroke="#ffffff" stroke-width="2"/>
-
-              <!-- Coordinate label for tip -->
-              <text id="arm-tip-label" x="138" y="46" font-size="11" font-weight="700" fill="#17324d" font-family="Consolas, monospace">(5.00, 15.66)</text>
-            </svg>
+      <div class="bezel-shell">
+        <div class="bezel-core">
+          <div class="workbench-head">
+            <h2>Interactive Matrix &amp; Pose Verification</h2>
+            <span class="arm-spec">a<sub>1</sub> = 10, a<sub>2</sub> = 7</span>
           </div>
 
-          <div class="matrix-box" aria-live="polite">
-            <div class="matrix-label" id="matrix-label">Composite matrix T<sub>02</sub> = T<sub>01</sub> &middot; T<sub>12</sub></div>
-            <div class="matrix-grid" id="matrix-grid" role="region" aria-label="3 by 3 transformation matrix values">
-              <span>0.0000</span><span>-1.0000</span><span>5.0000</span>
-              <span>1.0000</span><span>0.0000</span><span>15.6603</span>
-              <span>0.0000</span><span>0.0000</span><span>1.0000</span>
+          <div class="preset-row" role="group" aria-label="Select worked matrix preset">
+            <button type="button" class="preset-btn" data-preset="ex1" aria-pressed="true">60&deg;, 30&deg;</button>
+            <button type="button" class="preset-btn" data-preset="ex2" aria-pressed="false">30&deg;, 45&deg;</button>
+            <button type="button" class="preset-btn wrong-toggle" data-preset="wrong" aria-pressed="false">Wrong: T<sub>12</sub>&middot;T<sub>01</sub></button>
+          </div>
+
+          <div class="workbench-body">
+            <div class="plate-svg-wrap">
+              <svg id="arm-svg" viewBox="0 0 360 300" width="360" height="300" role="img" aria-labelledby="arm-svg-title arm-svg-desc">
+                <title id="arm-svg-title">Interactive two-link 2D planar robot arm schematic</title>
+                <desc id="arm-svg-desc">Shows the reachable workspace annulus from r = 3 to r = 17, Link 1 and Link 2, joint angle arcs q1 and q2, and optional dashed reference comparing T01 times T12 against wrong order T12 times T01.</desc>
+
+                <!-- Reachable workspace annulus: outer r = 17 (119px), inner r = 3 (21px) -->
+                <circle cx="180" cy="155" r="119" fill="#edf4fc" fill-opacity="0.55" stroke="#64788c" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="180" cy="155" r="21" fill="#f7f9fc" stroke="#64788c" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+
+                <!-- Axes -->
+                <line x1="36" y1="155" x2="326" y2="155" stroke="#64788c" stroke-opacity="0.55" stroke-width="1"/>
+                <line x1="180" y1="286" x2="180" y2="20" stroke="#64788c" stroke-opacity="0.55" stroke-width="1"/>
+                <text x="330" y="159" font-size="10.5" fill="#4a5d70" font-family="Consolas, monospace">+x</text>
+                <text x="180" y="13" font-size="10.5" fill="#4a5d70" font-family="Consolas, monospace" text-anchor="middle">+y</text>
+                <text x="299" y="149" font-size="9" fill="#4a5d70" font-family="Consolas, monospace" text-anchor="end">r=17</text>
+
+                <!-- Link 1 extension line for relative angle q2 -->
+                <line id="link1-ext" x1="215" y1="94.4" x2="230" y2="68.4" stroke="#64788c" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+                <!-- Angle arcs -->
+                <path id="arc-q1" d="" fill="none" stroke="#0f2439" stroke-opacity="0.55" stroke-width="1.4"/>
+                <path id="arc-q2" d="" fill="none" stroke="#1b4f91" stroke-opacity="0.7" stroke-width="1.4"/>
+
+                <!-- Ghost correct pose (shown only when Wrong T12*T01 is active) -->
+                <g id="ghost-arm" opacity="0">
+                  <line id="ghost-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#64788c" stroke-width="2.4" stroke-dasharray="5 4"/>
+                  <line id="ghost-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#64788c" stroke-width="2.4" stroke-dasharray="5 4"/>
+                  <circle id="ghost-tip" cx="215" cy="45.4" r="4" fill="none" stroke="#64788c" stroke-width="1.8"/>
+                </g>
+
+                <!-- Active arm -->
+                <line id="arm-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#0f2439" stroke-width="5.5" stroke-linecap="round"/>
+                <line id="arm-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#1b4f91" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="180" cy="155" r="5" fill="#0f2439"/>
+                <circle id="arm-j2" cx="215" cy="94.4" r="4.5" fill="#ffffff" stroke="#0f2439" stroke-width="2.2"/>
+                <circle id="arm-tip" cx="215" cy="45.4" r="5" fill="#1b4f91" stroke="#ffffff" stroke-width="1.8"/>
+
+                <!-- Tip label -->
+                <text id="tip-label" x="225" y="42" font-size="10.5" font-weight="700" fill="#0f2439" font-family="Consolas, monospace" text-anchor="start">(5.00, 15.66)</text>
+              </svg>
             </div>
-            <div class="coords-readout" id="coords-readout">
-              Joint 2: (5.0000, 8.6603)<br>
-              End-effector: (5.0000, 15.6603)
+
+            <div class="workbench-controls">
+              <div class="slider-block">
+                <div class="slider-label-row">
+                  <label for="slider-q1">Joint 1 angle (q<sub>1</sub>)</label>
+                  <span class="slider-val" id="val-q1">60&deg;</span>
+                </div>
+                <input type="range" id="slider-q1" min="-180" max="180" step="1" value="60">
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-label-row">
+                  <label for="slider-q2">Relative angle (q<sub>2</sub>)</label>
+                  <span class="slider-val" id="val-q2">30&deg;</span>
+                </div>
+                <input type="range" id="slider-q2" min="-180" max="180" step="1" value="30">
+              </div>
+
+              <div class="matrix-panel" aria-live="polite">
+                <div class="matrix-title" id="matrix-title">T<sub>02</sub> = T<sub>01</sub> &middot; T<sub>12</sub></div>
+                <div class="matrix-grid" id="matrix-grid" role="region" aria-label="3 by 3 transformation matrix values">
+                  <span>0.0000</span><span>-1.0000</span><span>5.0000</span>
+                  <span>1.0000</span><span>0.0000</span><span>15.6603</span>
+                  <span>0.0000</span><span>0.0000</span><span>1.0000</span>
+                </div>
+                <div class="readout-strip">
+                  <div><strong>Joint 2 (x<sub>2</sub>, y<sub>2</sub>)</strong><span id="out-j2">(5.00, 8.66)</span></div>
+                  <div><strong>Tip (x<sub>e</sub>, y<sub>e</sub>)</strong><span id="out-tip">(5.00, 15.66)</span></div>
+                  <div><strong>Reach r</strong><span id="out-reach">16.44</span></div>
+                  <div><strong>Heading q<sub>1</sub>+q<sub>2</sub></strong><span id="out-heading">90&deg;</span></div>
+                </div>
+                <p class="workbench-note" id="workbench-note">With q1 + q2 = 90&deg;, Link 2 points straight up along +y, adding 7 units directly to y2.</p>
+              </div>
             </div>
-            <p class="proof-note" id="proof-note">Because q<sub>1</sub> + q<sub>2</sub> = 90&deg;, Link 2 points straight up along +y, so x stays at 5.0000 while y increases by 7 units.</p>
           </div>
         </div>
-      </aside>
+      </div>
     </section>
 
-    <section aria-labelledby="audiences-heading">
-      <div class="section-head">
-        <h2 id="audiences-heading">Adapting One Concept to Three Audiences</h2>
-        <p class="muted">Same two-link arm, progressive mathematical depth across three videos.</p>
+    <section class="reveal-target" aria-labelledby="audiences-heading">
+      <div class="section-intro">
+        <h2 id="audiences-heading">Three Audiences, One Mechanism</h2>
+        <p>Each video introduces the same two-link planar arm using the level of math its viewers already trust.</p>
       </div>
 
-      <ol class="audience-ladder">
-        <li class="audience-row">
-          <span class="step-num">01</span>
-          <div class="audience-meta">
+      <div class="audience-asymmetric">
+        <div class="audience-feature-shell">
+          <article class="audience-feature">
+            <div>
+              <span class="tier-index">03 &middot; Video 3, Member 5 Focus</span>
+              <h3>Undergraduate &amp; Technical Learners</h3>
+              <p>Derives 3 &times; 3 homogeneous transformation matrices so forward kinematics extends cleanly from two links to multi-joint industrial arms. Every worked calculation pairs matrix entries with a visual geometry check and demonstrates why reversing multiplication order or double-counting q<sub>1</sub> breaks the pose.</p>
+            </div>
+            <div class="formula-strip">
+              T<sub>02</sub> = T<sub>01</sub>(a<sub>1</sub>, q<sub>1</sub>) &middot; T<sub>12</sub>(a<sub>2</sub>, q<sub>2</sub>)
+              <span>q<sub>2</sub> is measured relative to Link 1, never from the base x-axis.</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="audience-stack">
+          <article class="audience-plate">
+            <span class="tier-index">01 &middot; Video 1, Beginner</span>
             <h3>Junior School (Ages 13 to 15)</h3>
-            <span class="audience-level">Video 1, Beginner</span>
-          </div>
-          <div class="audience-detail">
-            <p>Uses physical demonstrations and everyday analogies such as reaching for a cup to show how links and joints cooperate.</p>
-            <p>Learners see how rotating a joint changes hand position with zero formulas required.</p>
-          </div>
-        </li>
-        <li class="audience-row">
-          <span class="step-num">02</span>
-          <div class="audience-meta">
+            <p>Physical demonstrations and everyday reach examples show how links and joints cooperate to move a hand toward a target without introducing equations.</p>
+          </article>
+
+          <article class="audience-plate">
+            <span class="tier-index">02 &middot; Video 2, Intermediate</span>
             <h3>High School &amp; Pre-University</h3>
-            <span class="audience-level">Video 2, Intermediate</span>
-          </div>
-          <div class="audience-detail">
-            <p>Places the arm on a 2D coordinate plane and introduces link lengths, joint angles, and basic right-triangle trigonometry.</p>
-            <p>Worked sine and cosine examples connect directly to the Interactive Learning page simulation.</p>
-          </div>
-        </li>
-        <li class="audience-row is-highlight">
-          <span class="step-num">03</span>
-          <div class="audience-meta">
-            <h3>Undergraduate &amp; Technical</h3>
-            <span class="audience-level">Video 3, Member 5 Focus</span>
-          </div>
-          <div class="audience-detail">
-            <p>Derives 3 &times; 3 homogeneous transformation matrices (T<sub>01</sub>, T<sub>12</sub>, and T<sub>02</sub> = T<sub>01</sub> &middot; T<sub>12</sub>) so the method scales cleanly to multi-joint robots.</p>
-            <p>Pairs worked calculations with geometric sanity checks, non-commutativity warnings, and relative angle q<sub>2</sub> rules.</p>
-          </div>
-        </li>
-      </ol>
+            <p>Places the arm on a 2D coordinate plane using link lengths, joint angles, and right-triangle trigonometry that connects straight to the interactive simulator.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="glossary-heading">
-      <div class="section-head">
+    <section class="reveal-target" id="glossary" aria-labelledby="glossary-heading">
+      <div class="section-intro">
         <h2 id="glossary-heading">Bilingual Robotics Glossary</h2>
-        <p class="muted">English and Bahasa Melayu reference terms used across our videos and simulation.</p>
+        <p>English and Bahasa Melayu technical terms used across our three educational videos and simulation.</p>
       </div>
 
-      <div class="glossary-toolbar">
-        <div class="search-field">
+      <div class="glossary-controls">
+        <div class="search-block">
           <label for="glossary-search">Filter glossary terms</label>
-          <input type="search" id="glossary-search" placeholder="Search English, Bahasa Melayu, or definition" autocomplete="off">
+          <input type="search" id="glossary-search" placeholder="Search English, Bahasa Melayu, or symbol" autocomplete="off">
         </div>
 
-        <div class="filter-group" role="group" aria-label="Filter by topic">
+        <div class="filter-row" role="group" aria-label="Filter glossary by topic">
           <button type="button" class="filter-btn" data-category="all" aria-pressed="true">All (9)</button>
           <button type="button" class="filter-btn" data-category="geometry" aria-pressed="false">Geometry (5)</button>
           <button type="button" class="filter-btn" data-category="math" aria-pressed="false">Kinematics &amp; Math (4)</button>
@@ -843,138 +1105,146 @@
         <span class="glossary-count" id="glossary-count" aria-live="polite">Showing 9 of 9 terms</span>
       </div>
 
-      <div class="glossary-surface">
-        <table class="glossary-table" id="glossary-table">
-          <thead>
-            <tr>
-              <th>English Term</th>
-              <th>Bahasa Melayu</th>
-              <th>Topic</th>
-              <th>Definition</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-category="math">
-              <td data-label="English"><strong>Forward Kinematics</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Kinematik Hadapan</td>
-              <td data-label="Topic" class="term-cat">Kinematics &amp; Math</td>
-              <td data-label="Definition">Computing end-effector position and orientation from known link lengths and joint angles.</td>
-            </tr>
-            <tr data-category="geometry">
-              <td data-label="English"><strong>Robot Arm</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Lengan Robot</td>
-              <td data-label="Topic" class="term-cat">Geometry</td>
-              <td data-label="Definition">A mechanical chain of rigid links connected by movable joints to position a tool or gripper.</td>
-            </tr>
-            <tr data-category="geometry">
-              <td data-label="English"><strong>Joint</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Sendi</td>
-              <td data-label="Topic" class="term-cat">Geometry</td>
-              <td data-label="Definition">A movable connection between two links. In our 2D arm, each revolute joint rotates in the plane.</td>
-            </tr>
-            <tr data-category="geometry">
-              <td data-label="English"><strong>Link</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Pautan</td>
-              <td data-label="Topic" class="term-cat">Geometry</td>
-              <td data-label="Definition">A rigid segment between two joints with fixed length, denoted a<sub>1</sub> and a<sub>2</sub>.</td>
-            </tr>
-            <tr data-category="math">
-              <td data-label="English"><strong>End-Effector</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Efektor Hujung</td>
-              <td data-label="Topic" class="term-cat">Kinematics &amp; Math</td>
-              <td data-label="Definition">The tip of the final link where a gripper, pen, or sensor interacts with the workspace.</td>
-            </tr>
-            <tr data-category="math">
-              <td data-label="English"><strong>Transformation Matrix</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Matriks Transformasi</td>
-              <td data-label="Topic" class="term-cat">Kinematics &amp; Math</td>
-              <td data-label="Definition">A 3 &times; 3 homogeneous matrix that combines 2D rotation and translation in one multiplication step.</td>
-            </tr>
-            <tr data-category="math">
-              <td data-label="English"><strong>Joint Angle</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Sudut Sendi</td>
-              <td data-label="Topic" class="term-cat">Kinematics &amp; Math</td>
-              <td data-label="Definition">The rotation angle at a joint. Angle q<sub>1</sub> starts at the base x-axis; q<sub>2</sub> is measured relative to Link 1.</td>
-            </tr>
-            <tr data-category="geometry">
-              <td data-label="English"><strong>Degrees of Freedom (DOF)</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Darjah Kebebasan</td>
-              <td data-label="Topic" class="term-cat">Geometry</td>
-              <td data-label="Definition">The number of independent motions a mechanism can perform. A two-link planar arm has 2 DOF.</td>
-            </tr>
-            <tr data-category="geometry">
-              <td data-label="English"><strong>Workspace</strong></td>
-              <td data-label="Bahasa Melayu" class="bm-term">Ruang Kerja</td>
-              <td data-label="Topic" class="term-cat">Geometry</td>
-              <td data-label="Definition">Every point the end-effector can reach, bounded between |a<sub>1</sub> &minus; a<sub>2</sub>| and a<sub>1</sub> + a<sub>2</sub>.</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="dict-grid" id="dict-grid">
+        <article class="dict-card" data-category="math">
+          <div class="dict-meta"><span class="dict-symbol">FK</span><span class="dict-topic">Kinematics &amp; Math</span></div>
+          <h3>Forward Kinematics</h3>
+          <div class="dict-bm">Kinematik Hadapan</div>
+          <p class="dict-def">Computing end-effector position and orientation from known link lengths and joint angles.</p>
+        </article>
 
-        <div class="empty-state" id="glossary-empty" role="status">
-          <p id="glossary-empty-msg">No glossary terms match your current search.</p>
-          <button type="button" class="reset-btn" id="glossary-reset">Reset search and category</button>
+        <article class="dict-card" data-category="geometry">
+          <div class="dict-meta"><span class="dict-symbol">Arm</span><span class="dict-topic">Geometry</span></div>
+          <h3>Robot Arm</h3>
+          <div class="dict-bm">Lengan Robot</div>
+          <p class="dict-def">A mechanical chain of rigid links joined by movable pivots to position a tool or gripper.</p>
+        </article>
+
+        <article class="dict-card" data-category="geometry">
+          <div class="dict-meta"><span class="dict-symbol">J1, J2</span><span class="dict-topic">Geometry</span></div>
+          <h3>Joint</h3>
+          <div class="dict-bm">Sendi</div>
+          <p class="dict-def">A movable connection between two links. Each revolute joint in this arm rotates within the 2D plane.</p>
+        </article>
+
+        <article class="dict-card" data-category="geometry">
+          <div class="dict-meta"><span class="dict-symbol">a1, a2</span><span class="dict-topic">Geometry</span></div>
+          <h3>Link</h3>
+          <div class="dict-bm">Pautan</div>
+          <p class="dict-def">A rigid segment separating two joints with fixed lengths a<sub>1</sub> = 10 and a<sub>2</sub> = 7 in our examples.</p>
+        </article>
+
+        <article class="dict-card" data-category="math">
+          <div class="dict-meta"><span class="dict-symbol">(xe, ye)</span><span class="dict-topic">Kinematics &amp; Math</span></div>
+          <h3>End-Effector</h3>
+          <div class="dict-bm">Efektor Hujung</div>
+          <p class="dict-def">The tip of the final link where a gripper, pen, or sensor interacts with the workspace.</p>
+        </article>
+
+        <article class="dict-card" data-category="math">
+          <div class="dict-meta"><span class="dict-symbol">T02</span><span class="dict-topic">Kinematics &amp; Math</span></div>
+          <h3>Transformation Matrix</h3>
+          <div class="dict-bm">Matriks Transformasi</div>
+          <p class="dict-def">A 3 &times; 3 homogeneous matrix that combines 2D rotation and translation into one multiplication step.</p>
+        </article>
+
+        <article class="dict-card" data-category="math">
+          <div class="dict-meta"><span class="dict-symbol">q1, q2</span><span class="dict-topic">Kinematics &amp; Math</span></div>
+          <h3>Joint Angle</h3>
+          <div class="dict-bm">Sudut Sendi</div>
+          <p class="dict-def">Rotation angle at a joint. Angle q<sub>1</sub> starts at +x; q<sub>2</sub> is measured relative to Link 1.</p>
+        </article>
+
+        <article class="dict-card" data-category="geometry">
+          <div class="dict-meta"><span class="dict-symbol">2 DOF</span><span class="dict-topic">Geometry</span></div>
+          <h3>Degrees of Freedom</h3>
+          <div class="dict-bm">Darjah Kebebasan</div>
+          <p class="dict-def">The number of independent motions a mechanism performs. A two-link planar arm has 2 DOF.</p>
+        </article>
+
+        <article class="dict-card" data-category="geometry">
+          <div class="dict-meta"><span class="dict-symbol">3 &le; r &le; 17</span><span class="dict-topic">Geometry</span></div>
+          <h3>Workspace</h3>
+          <div class="dict-bm">Ruang Kerja</div>
+          <p class="dict-def">All points the end-effector can reach, bounded between |a<sub>1</sub> &minus; a<sub>2</sub>| and a<sub>1</sub> + a<sub>2</sub>.</p>
+        </article>
+      </div>
+
+      <div class="empty-state" id="glossary-empty" role="status">
+        <p id="glossary-empty-msg">No glossary terms match your current search.</p>
+        <button type="button" class="reset-btn" id="glossary-reset">Reset search and topic</button>
+      </div>
+    </section>
+
+    <section class="field-notes reveal-target" id="field-notes" aria-labelledby="challenges-heading">
+      <div class="notes-col">
+        <h2 id="challenges-heading">Challenges &amp; Solutions</h2>
+        <h3>Matching depth across three levels</h3>
+        <p>Explaining the same two-link arm to junior school students, high school students, and undergraduates without losing technical accuracy required strict scoping. Separating physical reach, trigonometry, and matrix multiplication into three progressive videos kept each lesson focused.</p>
+        <h3>Coordinating six members offline</h3>
+        <p>Splitting three videos, four HTML pages, and bilingual subtitles across six teammates risked mismatched angles and broken paths. Standardising on <code>a1 = 10</code>, <code>a2 = 7</code>, degree inputs, relative <code>q2</code>, and shared offline code kept every deliverable consistent.</p>
+      </div>
+
+      <div class="notes-col">
+        <h2>Undergraduate Reflection</h2>
+        <p>Preparing Video 3 made clear why undergraduate learners often treat homogeneous transformation matrices as abstract algebra. Pairing every matrix entry with a visual pose check turns rows and columns into geometry you can inspect immediately.</p>
+        <p>Two mistakes appear most often in robot code: reversing matrix order (<code>T12 &middot; T01</code>) and passing <code>q1 + q2</code> into <code>T12</code>, which double-counts <code>q1</code>. Showing both visually prevents silent bugs before students run their first simulation.</p>
+        <div class="check-summary">
+          <div class="check-item">
+            <strong>60&deg;, 30&deg; (T01 &middot; T12)</strong>
+            <span>Tip (5.0000, 15.6603)</span>
+          </div>
+          <div class="check-item is-wrong">
+            <strong>60&deg;, 30&deg; Wrong (T12 &middot; T01)</strong>
+            <span>Tip (6.0622, 13.5000) &middot; 2.41 err</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="editorial-split" aria-labelledby="reflection-heading">
-      <div class="editorial-col">
-        <h2 id="reflection-heading">Challenges &amp; Solutions</h2>
-        <h3>Matching depth across three levels</h3>
-        <p>Explaining one two-link arm to junior school students, high school students, and undergraduates without sacrificing accuracy took deliberate scoping. We solved it by separating intuition, trigonometry, and matrix algebra into three progressive videos rather than compressing everything into one lesson.</p>
-        <h3>Coordinating six members offline</h3>
-        <p>Splitting three videos, four web pages, and bilingual subtitles across six teammates created risk of mismatched angle conventions and broken links. Agreeing early on shared link lengths (<code>a1 = 10</code>, <code>a2 = 7</code>), degree inputs, relative <code>q2</code>, and one colour palette kept every deliverable consistent and runnable without an internet connection.</p>
+    <section class="colophon reveal-target" aria-labelledby="ack-heading">
+      <div>
+        <h2 id="ack-heading">Acknowledgment</h2>
+        <p>We thank our lecturer, <strong>Ts. Dr. Nazleen Syahira binti Mohd Suhaimi</strong>, for her guidance throughout <strong>CSC4702-2 Robotics System Development</strong> at <strong>Universiti Putra Malaysia (UPM)</strong>, and every teammate who built the videos, simulation, bilingual content, and documentation.</p>
+
+        <ul class="team-list" aria-label="Project team members">
+          <li>
+            <span class="team-name">Aryasatya Dhafa Alif</span>
+            <span class="team-role">218332 &middot; Member 1: Video 1 &amp; Home Page</span>
+          </li>
+          <li>
+            <span class="team-name">Syafi Athar Aidan</span>
+            <span class="team-role">218319 &middot; Member 2: Video 1 &amp; Video Gallery</span>
+          </li>
+          <li>
+            <span class="team-name">Fadhie Zen</span>
+            <span class="team-role">Member 3: Video 2 &amp; Interactive Simulation</span>
+          </li>
+          <li>
+            <span class="team-name">Maryam</span>
+            <span class="team-role">Member 4: Video 2 &amp; Learning Content</span>
+          </li>
+          <li>
+            <span class="team-name">Rifli Faizullah</span>
+            <span class="team-role">218714 &middot; Member 5: Video 3 &amp; Reflection Page</span>
+          </li>
+          <li>
+            <span class="team-name">Nurul Samehaah binti Nordin</span>
+            <span class="team-role">210071 &middot; Member 6: Video 3 &amp; Website Integration</span>
+          </li>
+        </ul>
       </div>
 
-      <div class="editorial-col">
-        <h2>Undergraduate Reflection</h2>
-        <p>Preparing Video 3 highlighted why students often treat homogeneous transformation matrices as dry algebra. Pairing every numerical entry with a visible coordinate check turned abstract rows and columns into something you can verify immediately on paper.</p>
-        <p>Using the interactive schematic at the top of this page shows two pitfalls early: reversing the multiplication order (<code>T12 &middot; T01</code> puts the tip at <code>(6.0622, 13.5000)</code> instead of <code>(5.0000, 15.6603)</code>) and plugging <code>q1 + q2</code> into <code>T12</code>, which double-counts <code>q1</code>. Good technical teaching prevents those mistakes before a student writes a line of robot code.</p>
+      <div>
+        <h2>References</h2>
+        <ol class="ref-list">
+          <li>Craig, J. J. (2018). <em>Introduction to Robotics: Mechanics and Control</em> (4th ed.). Pearson.</li>
+          <li>Spong, M. W., Hutchinson, S., &amp; Vidyasagar, M. (2020). <em>Robot Modeling and Control</em> (2nd ed.). Wiley.</li>
+          <li>Siciliano, B., Sciavicco, L., Villani, L., &amp; Oriolo, G. (2009). <em>Robotics: Modelling, Planning and Control</em>. Springer.</li>
+          <li>MDN Web Docs. <em>HTML, CSS, SVG, and JavaScript documentation</em>. Mozilla.</li>
+          <li>CSC4702-2 Lecture Notes: <em>Forward Kinematics and Homogeneous Transformation Matrices</em>. Universiti Putra Malaysia (UPM).</li>
+        </ol>
       </div>
-    </section>
-
-    <section class="ack-section" aria-labelledby="ack-heading">
-      <h2 id="ack-heading">Acknowledgment</h2>
-      <p>We thank our lecturer, <strong>Ts. Dr. Nazleen Syahira binti Mohd Suhaimi</strong>, for her guidance in <strong>CSC4702-2 Robotics System Development</strong> at <strong>Universiti Putra Malaysia (UPM)</strong>, and every team member who contributed videos, code, bilingual translations, and documentation.</p>
-
-      <ul class="team-roster" aria-label="Project team members">
-        <li>
-          <span class="member-name">Aryasatya Dhafa Alif</span>
-          <span class="member-meta">218332 &middot; Member 1: Video 1 &amp; Home Page</span>
-        </li>
-        <li>
-          <span class="member-name">Syafi Athar Aidan</span>
-          <span class="member-meta">218319 &middot; Member 2: Video 1 &amp; Video Gallery</span>
-        </li>
-        <li>
-          <span class="member-name">Fadhie Zen</span>
-          <span class="member-meta">Member 3: Video 2 &amp; Interactive Simulation</span>
-        </li>
-        <li>
-          <span class="member-name">Maryam</span>
-          <span class="member-meta">Member 4: Video 2 &amp; Learning Content</span>
-        </li>
-        <li>
-          <span class="member-name">Rifli Faizullah</span>
-          <span class="member-meta">218714 &middot; Member 5: Video 3 &amp; Reflection Page</span>
-        </li>
-        <li>
-          <span class="member-name">Nurul Samehaah binti Nordin</span>
-          <span class="member-meta">210071 &middot; Member 6: Video 3 &amp; Website Integration</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="refs-section" aria-labelledby="refs-heading">
-      <h2 id="refs-heading">References</h2>
-      <ol class="ref-list">
-        <li>Craig, J. J. (2018). <em>Introduction to Robotics: Mechanics and Control</em> (4th ed.). Pearson.</li>
-        <li>Spong, M. W., Hutchinson, S., &amp; Vidyasagar, M. (2020). <em>Robot Modeling and Control</em> (2nd ed.). Wiley.</li>
-        <li>Siciliano, B., Sciavicco, L., Villani, L., &amp; Oriolo, G. (2009). <em>Robotics: Modelling, Planning and Control</em>. Springer.</li>
-        <li>MDN Web Docs. <em>HTML, CSS, SVG, and JavaScript documentation</em>. Mozilla.</li>
-        <li>CSC4702-2 Lecture Notes: <em>Forward Kinematics and Homogeneous Transformation Matrices</em>. Universiti Putra Malaysia (UPM).</li>
-      </ol>
     </section>
   </main>
 
@@ -984,113 +1254,220 @@
 
   <script>
     (function () {
-      var OX = 70;
-      var OY = 222;
-      var SCALE = 11.5;
+      var A1 = 10;
+      var A2 = 7;
+      var OX = 180;
+      var OY = 155;
+      var SCALE = 7.0;
+
+      var sliderQ1 = document.getElementById("slider-q1");
+      var sliderQ2 = document.getElementById("slider-q2");
+      var valQ1 = document.getElementById("val-q1");
+      var valQ2 = document.getElementById("val-q2");
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll(".preset-btn"));
+
+      var armL1 = document.getElementById("arm-l1");
+      var armL2 = document.getElementById("arm-l2");
+      var armJ2 = document.getElementById("arm-j2");
+      var armTip = document.getElementById("arm-tip");
+      var tipLabel = document.getElementById("tip-label");
+      var link1Ext = document.getElementById("link1-ext");
+      var arcQ1 = document.getElementById("arc-q1");
+      var arcQ2 = document.getElementById("arc-q2");
+
+      var ghostArm = document.getElementById("ghost-arm");
+      var ghostL1 = document.getElementById("ghost-l1");
+      var ghostL2 = document.getElementById("ghost-l2");
+      var ghostTip = document.getElementById("ghost-tip");
+
+      var matrixTitle = document.getElementById("matrix-title");
+      var matrixGrid = document.getElementById("matrix-grid");
+      var outJ2 = document.getElementById("out-j2");
+      var outTip = document.getElementById("out-tip");
+      var outReach = document.getElementById("out-reach");
+      var outHeading = document.getElementById("out-heading");
+      var noteEl = document.getElementById("workbench-note");
+
+      var wrongMode = false;
+
+      function fmt(n, digits) {
+        var d = typeof digits === "number" ? digits : 4;
+        var eps = Math.pow(10, -d) * 0.5;
+        return (Math.abs(n) < eps ? 0 : n).toFixed(d);
+      }
 
       function toPx(x, y) {
         return { x: +(OX + x * SCALE).toFixed(1), y: +(OY - y * SCALE).toFixed(1) };
       }
 
-      var PRESETS = {
-        ex1: {
-          j2: [5.0, 8.6603],
-          tip: [5.0, 15.6603],
-          matrix: ["0.0000", "-1.0000", "5.0000", "1.0000", "0.0000", "15.6603", "0.0000", "0.0000", "1.0000"],
-          label: "Composite matrix T02 = T01 \u00b7 T12 (60\u00b0, 30\u00b0)",
-          coords: "Joint 2: (5.0000, 8.6603)\nEnd-effector: (5.0000, 15.6603)",
-          note: "Because q1 + q2 = 90\u00b0, Link 2 points straight up along +y, so x stays at 5.0000 while y increases by 7 units.",
-          tipLabel: "(5.00, 15.66)",
-          labelOffset: [10, 4],
-          wrong: false
-        },
-        ex2: {
-          j2: [8.6603, 5.0],
-          tip: [10.4720, 11.7615],
-          matrix: ["0.2588", "-0.9659", "10.4720", "0.9659", "0.2588", "11.7615", "0.0000", "0.0000", "1.0000"],
-          label: "Composite matrix T02 = T01 \u00b7 T12 (30\u00b0, 45\u00b0)",
-          coords: "Joint 2: (8.6603, 5.0000)\nEnd-effector: (10.4720, 11.7615)",
-          note: "Combined heading is 30\u00b0 + 45\u00b0 = 75\u00b0. This matches the diagram in our Assignment 1 guide and interactive simulator.",
-          tipLabel: "(10.47, 11.76)",
-          labelOffset: [10, 4],
-          wrong: false
-        },
-        wrong: {
-          j2: [6.0622, 3.5],
-          tip: [6.0622, 13.5],
-          matrix: ["0.0000", "-1.0000", "6.0622", "1.0000", "0.0000", "13.5000", "0.0000", "0.0000", "1.0000"],
-          label: "Wrong order: T12 \u00b7 T01 (non-commutative error)",
-          coords: "Swapped joint: (6.0622, 3.5000)\nWrong tip: (6.0622, 13.5000)",
-          note: "Matrix multiplication is not commutative. Reversing the order places Link 2 (length 7) at the base and moves the tip off target by 2.41 units.",
-          tipLabel: "Wrong (6.06, 13.50)",
-          labelOffset: [10, 4],
-          wrong: true
+      function linkTransform(length, deg) {
+        var rad = deg * Math.PI / 180;
+        var c = Math.cos(rad);
+        var s = Math.sin(rad);
+        return [
+          [c, -s, length * c],
+          [s,  c, length * s],
+          [0,  0, 1]
+        ];
+      }
+
+      function mul3(a, b) {
+        var out = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (var i = 0; i < 3; i += 1) {
+          for (var j = 0; j < 3; j += 1) {
+            out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+          }
         }
-      };
+        return out;
+      }
 
-      var presetBtns = Array.prototype.slice.call(document.querySelectorAll(".preset-btn"));
-      var link1 = document.getElementById("arm-link1");
-      var link2 = document.getElementById("arm-link2");
-      var joint2 = document.getElementById("arm-joint2");
-      var tip = document.getElementById("arm-tip");
-      var tipLabel = document.getElementById("arm-tip-label");
-      var ghost = document.getElementById("ghost-correct");
-      var matrixLabel = document.getElementById("matrix-label");
-      var matrixGrid = document.getElementById("matrix-grid");
-      var coordsEl = document.getElementById("coords-readout");
-      var noteEl = document.getElementById("proof-note");
+      function arcPath(cx, cy, r, startDeg, sweepDeg) {
+        if (Math.abs(sweepDeg) < 1) return "";
+        var s = startDeg * Math.PI / 180;
+        var e = (startDeg + sweepDeg) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(s);
+        var y1 = cy - r * Math.sin(s);
+        var x2 = cx + r * Math.cos(e);
+        var y2 = cy - r * Math.sin(e);
+        var large = Math.abs(sweepDeg) > 180 ? 1 : 0;
+        var sweepFlag = sweepDeg > 0 ? 0 : 1;
+        return "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " A " + r + " " + r + " 0 " + large + " " + sweepFlag + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+      }
 
-      function applyPreset(key) {
-        var data = PRESETS[key];
-        if (!data || !link1 || !link2 || !joint2 || !tip || !tipLabel || !matrixGrid || !coordsEl || !noteEl || !matrixLabel || !ghost) {
+      function updatePresetPressed(activeKey) {
+        presetBtns.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-preset") === activeKey ? "true" : "false");
+        });
+      }
+
+      function renderKinematics(q1Deg, q2Deg, isWrong) {
+        if (!armL1 || !armL2 || !armJ2 || !armTip || !tipLabel || !matrixGrid || !outJ2 || !outTip || !outReach || !outHeading || !noteEl || !matrixTitle) {
           return;
         }
-        var pJ2 = toPx(data.j2[0], data.j2[1]);
-        var pTip = toPx(data.tip[0], data.tip[1]);
+        var T01 = linkTransform(A1, q1Deg);
+        var T12 = linkTransform(A2, q2Deg);
+        var Tcorrect = mul3(T01, T12);
+        var Tactive = isWrong ? mul3(T12, T01) : Tcorrect;
 
-        link1.setAttribute("x2", String(pJ2.x));
-        link1.setAttribute("y2", String(pJ2.y));
-        link1.setAttribute("stroke", data.wrong ? "#9a3412" : "#17324d");
+        var cJ2 = [T01[0][2], T01[1][2]];
+        var cTip = [Tcorrect[0][2], Tcorrect[1][2]];
+        var aJ2 = isWrong ? [T12[0][2], T12[1][2]] : cJ2;
+        var aTip = [Tactive[0][2], Tactive[1][2]];
 
-        link2.setAttribute("x1", String(pJ2.x));
-        link2.setAttribute("y1", String(pJ2.y));
-        link2.setAttribute("x2", String(pTip.x));
-        link2.setAttribute("y2", String(pTip.y));
-        link2.setAttribute("stroke", data.wrong ? "#9a3412" : "#2563a6");
+        var pJ2 = toPx(aJ2[0], aJ2[1]);
+        var pTip = toPx(aTip[0], aTip[1]);
+        var pCJ2 = toPx(cJ2[0], cJ2[1]);
+        var pCTip = toPx(cTip[0], cTip[1]);
 
-        joint2.setAttribute("cx", String(pJ2.x));
-        joint2.setAttribute("cy", String(pJ2.y));
-        joint2.setAttribute("stroke", data.wrong ? "#9a3412" : "#17324d");
+        armL1.setAttribute("x2", String(pJ2.x));
+        armL1.setAttribute("y2", String(pJ2.y));
+        armL1.setAttribute("stroke", isWrong ? "#9a3412" : "#0f2439");
 
-        tip.setAttribute("cx", String(pTip.x));
-        tip.setAttribute("cy", String(pTip.y));
-        tip.setAttribute("fill", data.wrong ? "#9a3412" : "#2563a6");
+        armL2.setAttribute("x1", String(pJ2.x));
+        armL2.setAttribute("y1", String(pJ2.y));
+        armL2.setAttribute("x2", String(pTip.x));
+        armL2.setAttribute("y2", String(pTip.y));
+        armL2.setAttribute("stroke", isWrong ? "#9a3412" : "#1b4f91");
 
-        tipLabel.setAttribute("x", String(pTip.x + data.labelOffset[0]));
-        tipLabel.setAttribute("y", String(pTip.y + data.labelOffset[1]));
-        tipLabel.setAttribute("fill", data.wrong ? "#9a3412" : "#17324d");
-        tipLabel.textContent = data.tipLabel;
+        armJ2.setAttribute("cx", String(pJ2.x));
+        armJ2.setAttribute("cy", String(pJ2.y));
+        armJ2.setAttribute("stroke", isWrong ? "#9a3412" : "#0f2439");
 
-        ghost.setAttribute("opacity", data.wrong ? "1" : "0");
+        armTip.setAttribute("cx", String(pTip.x));
+        armTip.setAttribute("cy", String(pTip.y));
+        armTip.setAttribute("fill", isWrong ? "#9a3412" : "#1b4f91");
 
-        matrixLabel.textContent = data.label;
-        matrixLabel.classList.toggle("is-wrong", data.wrong);
-        matrixGrid.classList.toggle("is-wrong", data.wrong);
-        matrixGrid.innerHTML = data.matrix.map(function (v) { return "<span>" + v + "</span>"; }).join("");
+        if (link1Ext) {
+          var extRad = (isWrong ? q2Deg : q1Deg) * Math.PI / 180;
+          var extX = pJ2.x + 26 * Math.cos(extRad);
+          var extY = pJ2.y - 26 * Math.sin(extRad);
+          link1Ext.setAttribute("x1", String(pJ2.x));
+          link1Ext.setAttribute("y1", String(pJ2.y));
+          link1Ext.setAttribute("x2", extX.toFixed(1));
+          link1Ext.setAttribute("y2", extY.toFixed(1));
+          link1Ext.setAttribute("opacity", isWrong ? "0" : "1");
+        }
 
-        var lines = data.coords.split("\n");
-        coordsEl.textContent = "";
-        lines.forEach(function (line, idx) {
-          coordsEl.appendChild(document.createTextNode(line));
-          if (idx < lines.length - 1) coordsEl.appendChild(document.createElement("br"));
-        });
+        if (arcQ1 && arcQ2) {
+          arcQ1.setAttribute("d", isWrong ? "" : arcPath(OX, OY, 28, 0, q1Deg));
+          arcQ2.setAttribute("d", isWrong ? "" : arcPath(pJ2.x, pJ2.y, 20, q1Deg, q2Deg));
+        }
 
-        noteEl.textContent = data.note;
-        noteEl.classList.toggle("is-wrong", data.wrong);
+        if (ghostArm && ghostL1 && ghostL2 && ghostTip) {
+          ghostL1.setAttribute("x2", String(pCJ2.x));
+          ghostL1.setAttribute("y2", String(pCJ2.y));
+          ghostL2.setAttribute("x1", String(pCJ2.x));
+          ghostL2.setAttribute("y1", String(pCJ2.y));
+          ghostL2.setAttribute("x2", String(pCTip.x));
+          ghostL2.setAttribute("y2", String(pCTip.y));
+          ghostTip.setAttribute("cx", String(pCTip.x));
+          ghostTip.setAttribute("cy", String(pCTip.y));
+          ghostArm.setAttribute("opacity", isWrong ? "1" : "0");
+        }
 
-        presetBtns.forEach(function (btn) {
-          btn.setAttribute("aria-pressed", btn.getAttribute("data-preset") === key ? "true" : "false");
-        });
+        var onRight = pTip.x >= OX;
+        var lx = onRight ? Math.min(272, pTip.x + 10) : Math.max(88, pTip.x - 10);
+        var ly = Math.max(24, Math.min(286, pTip.y + (pTip.y < 52 ? 14 : -8)));
+        tipLabel.setAttribute("x", lx.toFixed(1));
+        tipLabel.setAttribute("y", ly.toFixed(1));
+        tipLabel.setAttribute("text-anchor", onRight ? "start" : "end");
+        tipLabel.setAttribute("fill", isWrong ? "#9a3412" : "#0f2439");
+        tipLabel.textContent = (isWrong ? "Wrong " : "") + "(" + fmt(aTip[0], 2) + ", " + fmt(aTip[1], 2) + ")";
+
+        if (valQ1) valQ1.textContent = q1Deg + "\u00b0";
+        if (valQ2) valQ2.textContent = q2Deg + "\u00b0";
+
+        matrixTitle.textContent = isWrong
+          ? "Wrong order: T12 \u00b7 T01 (non-commutative)"
+          : "T02 = T01 \u00b7 T12";
+        matrixTitle.classList.toggle("is-wrong", isWrong);
+        matrixGrid.classList.toggle("is-wrong", isWrong);
+
+        var flat = [
+          Tactive[0][0], Tactive[0][1], Tactive[0][2],
+          Tactive[1][0], Tactive[1][1], Tactive[1][2],
+          Tactive[2][0], Tactive[2][1], Tactive[2][2]
+        ];
+        matrixGrid.innerHTML = flat.map(function (v) { return "<span>" + fmt(v, 4) + "</span>"; }).join("");
+
+        var reach = Math.hypot(aTip[0], aTip[1]);
+        outJ2.textContent = "(" + fmt(aJ2[0], 2) + ", " + fmt(aJ2[1], 2) + ")";
+        outTip.textContent = "(" + fmt(aTip[0], 2) + ", " + fmt(aTip[1], 2) + ")";
+        outReach.textContent = fmt(reach, 2);
+        outHeading.textContent = (q1Deg + q2Deg) + "\u00b0";
+
+        noteEl.classList.toggle("is-wrong", isWrong);
+        if (isWrong) {
+          var err = Math.hypot(aTip[0] - cTip[0], aTip[1] - cTip[1]);
+          noteEl.textContent = "Swapping the order puts Link 2 at the base, shifting the tip off target by " + fmt(err, 2) + " units compared to the dashed reference.";
+        } else if (q1Deg === 60 && q2Deg === 30) {
+          noteEl.textContent = "With q1 + q2 = 90\u00b0, Link 2 points straight up along +y, adding 7 units directly to y2.";
+        } else if (q1Deg === 30 && q2Deg === 45) {
+          noteEl.textContent = "Combined heading is 75\u00b0, matching the Assignment 1 guide diagram at (10.47, 11.76).";
+        } else {
+          noteEl.textContent = "Live pose stays inside the reachable annulus (3 \u2264 r \u2264 17). Press Wrong: T12\u00b7T01 to compare.";
+        }
+      }
+
+      function applyPreset(key) {
+        if (!sliderQ1 || !sliderQ2) return;
+        if (key === "ex1") {
+          wrongMode = false;
+          sliderQ1.value = "60";
+          sliderQ2.value = "30";
+          updatePresetPressed("ex1");
+        } else if (key === "ex2") {
+          wrongMode = false;
+          sliderQ1.value = "30";
+          sliderQ2.value = "45";
+          updatePresetPressed("ex2");
+        } else if (key === "wrong") {
+          wrongMode = true;
+          sliderQ1.value = "60";
+          sliderQ2.value = "30";
+          updatePresetPressed("wrong");
+        }
+        renderKinematics(Number(sliderQ1.value), Number(sliderQ2.value), wrongMode);
       }
 
       presetBtns.forEach(function (btn) {
@@ -1099,64 +1476,95 @@
         });
       });
 
+      function onSliderInput() {
+        if (!sliderQ1 || !sliderQ2) return;
+        var q1 = Number(sliderQ1.value);
+        var q2 = Number(sliderQ2.value);
+        wrongMode = false;
+        if (q1 === 60 && q2 === 30) updatePresetPressed("ex1");
+        else if (q1 === 30 && q2 === 45) updatePresetPressed("ex2");
+        else updatePresetPressed("");
+        renderKinematics(q1, q2, false);
+      }
+
+      if (sliderQ1) sliderQ1.addEventListener("input", onSliderInput);
+      if (sliderQ2) sliderQ2.addEventListener("input", onSliderInput);
+
+      renderKinematics(60, 30, false);
+
       /* Bilingual glossary search and category filter */
-      var input = document.getElementById("glossary-search");
-      var rows = Array.prototype.slice.call(document.querySelectorAll("#glossary-table tbody tr"));
-      var catBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+      var searchInput = document.getElementById("glossary-search");
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#dict-grid .dict-card"));
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
       var countEl = document.getElementById("glossary-count");
       var emptyEl = document.getElementById("glossary-empty");
       var emptyMsg = document.getElementById("glossary-empty-msg");
       var resetBtn = document.getElementById("glossary-reset");
-      var activeCategory = "all";
+      var activeCat = "all";
 
       function updateGlossary() {
-        if (!input || !rows.length || !countEl || !emptyEl || !emptyMsg) return;
-        var query = input.value.trim().toLowerCase();
+        if (!searchInput || !countEl || !emptyEl || !emptyMsg) return;
+        var query = searchInput.value.trim().toLowerCase();
         var visible = 0;
 
-        rows.forEach(function (row) {
-          var rowCat = row.getAttribute("data-category");
-          var catMatch = activeCategory === "all" || rowCat === activeCategory;
-          var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
-          var show = catMatch && textMatch;
-          row.style.display = show ? "" : "none";
+        cards.forEach(function (card) {
+          var catOk = activeCat === "all" || card.getAttribute("data-category") === activeCat;
+          var txtOk = !query || card.textContent.toLowerCase().indexOf(query) !== -1;
+          var show = catOk && txtOk;
+          card.style.display = show ? "" : "none";
           if (show) visible += 1;
         });
 
-        countEl.textContent = "Showing " + visible + " of " + rows.length + " terms";
+        countEl.textContent = "Showing " + visible + " of " + cards.length + " terms";
         if (visible === 0) {
           emptyMsg.textContent = query
-            ? "No glossary terms match \"" + input.value.trim() + "\" in this category."
-            : "No glossary terms match this category.";
+            ? "No glossary terms match \"" + searchInput.value.trim() + "\" in this topic."
+            : "No glossary terms match this topic.";
           emptyEl.style.display = "block";
         } else {
           emptyEl.style.display = "none";
         }
       }
 
-      if (input) {
-        input.addEventListener("input", updateGlossary);
-      }
+      if (searchInput) searchInput.addEventListener("input", updateGlossary);
 
-      catBtns.forEach(function (btn) {
+      filterBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          activeCategory = btn.getAttribute("data-category") || "all";
-          catBtns.forEach(function (b) {
+          activeCat = btn.getAttribute("data-category") || "all";
+          filterBtns.forEach(function (b) {
             b.setAttribute("aria-pressed", b === btn ? "true" : "false");
           });
           updateGlossary();
         });
       });
 
-      if (resetBtn && input) {
+      if (resetBtn && searchInput) {
         resetBtn.addEventListener("click", function () {
-          input.value = "";
-          activeCategory = "all";
-          catBtns.forEach(function (b) {
+          searchInput.value = "";
+          activeCat = "all";
+          filterBtns.forEach(function (b) {
             b.setAttribute("aria-pressed", b.getAttribute("data-category") === "all" ? "true" : "false");
           });
           updateGlossary();
-          input.focus();
+          searchInput.focus();
+        });
+      }
+
+      /* Subtle IntersectionObserver section reveal (GPU opacity + transform only) */
+      var targets = Array.prototype.slice.call(document.querySelectorAll(".reveal-target"));
+      var prefersReduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReduced && typeof IntersectionObserver !== "undefined" && targets.length) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        targets.forEach(function (el) {
+          el.classList.add("reveal-ready");
+          io.observe(el);
         });
       }
     })();
