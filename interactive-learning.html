@@ -3,225 +3,897 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interactive Learning | 2D Robotic Arm</title>
+  <title>Interactive Lab | 2D Robot Arm Learning</title>
+  <meta name="description" content="Live 2D two-link robot arm forward kinematics lab with draggable cup, right-triangle trig overlays, and 3x3 homogeneous transformation matrices.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    .console-chapter {
+      padding: 52px 0 88px;
     }
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f7fb;
-      color: #263445;
-      line-height: 1.6;
-    }
-
-    /* Navigation Bar */
-    nav {
-      background: #173b63;
-      padding: 18px 8%;
+    .console-head {
       display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .console-head h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.032em;
+      color: var(--ink-on-dark);
+    }
+
+    .console-head p {
+      margin: 0;
+      color: var(--muted-on-dark);
+      max-width: 54ch;
+    }
+
+    .lens-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-dark);
+      border: 1px solid var(--hairline-dark);
+    }
+
+    .lens-btn {
+      min-height: 40px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--muted-on-dark);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 200ms var(--ease-apple), color 200ms var(--ease-apple);
+    }
+
+    .lens-btn:hover { color: #ffffff; }
+    .lens-btn[aria-pressed="true"] {
+      background: var(--apple-blue);
+      color: #ffffff;
+    }
+
+    .lab-frame {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      background: var(--surface-dark);
+      border: 1px solid var(--hairline-dark);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+    }
+
+    .canvas-pane {
+      padding: 20px;
+      background: #050507;
+      border-right: 1px solid var(--hairline-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
+      gap: 10px;
     }
 
-    nav h2 {
-      color: white;
-      font-size: 21px;
+    .reach-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink-on-dark);
     }
 
-    nav ul {
+    .reach-pill.ok {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+
+    .reach-pill.warn {
+      border-color: rgba(255, 107, 43, 0.45);
+      color: #fb923c;
+    }
+
+    .tool-group {
       display: flex;
-      list-style: none;
-      gap: 22px;
       flex-wrap: wrap;
+      gap: 6px;
     }
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
+    .tool-btn {
+      min-height: 36px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: transparent;
+      color: var(--ink-on-dark);
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: background-color 180ms var(--ease-apple), border-color 180ms var(--ease-apple);
     }
 
-    nav a:hover,
-    nav a.active {
-      color: #ffd166;
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
     }
 
-    nav a:focus-visible {
-      outline: 3px solid #ffd166;
-      outline-offset: 3px;
+    .tool-btn[aria-pressed="true"] {
+      background: #f5f5f7;
+      border-color: #f5f5f7;
+      color: #000000;
     }
 
-    /* Page Header */
-    .page-header {
-      background: #dceafa;
+    #lab-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #000000;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .tel-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .tel-cell {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tel-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted-on-dark);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tel-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-on-dark);
+    }
+
+    .controls-pane {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--surface-dark);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-on-dark);
+    }
+
+    .slider-top span {
+      font-family: var(--font-mono);
+      color: var(--apple-blue-dark);
+    }
+
+    .slider-top span.l2 {
+      color: var(--arm-l2);
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline-dark);
+    }
+
+    .math-box {
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .math-box h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-on-dark);
+    }
+
+    .math-box p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted-on-dark);
+    }
+
+    .eq-block {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.72;
+      color: var(--ink-on-dark);
+      background: #08080a;
+      border: 1px solid var(--hairline-dark);
+      border-radius: 10px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+    }
+
+    .mistake-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mistake-btn {
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: transparent;
+      color: var(--muted-on-dark);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .mistake-btn[aria-pressed="true"] {
+      background: var(--apple-blue);
+      border-color: var(--apple-blue);
+      color: #ffffff;
+    }
+
+    .mistake-btn.err[aria-pressed="true"] {
+      background: var(--arm-l2);
+      border-color: var(--arm-l2);
+      color: #000000;
+    }
+
+    .matrix-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mat-card {
+      background: #08080a;
+      border: 1px solid var(--hairline-dark);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .mat-card.result {
+      grid-column: 1 / -1;
+      border-color: rgba(41, 151, 255, 0.45);
+    }
+
+    .mat-card.wrong {
+      grid-column: 1 / -1;
+      border-color: rgba(255, 107, 43, 0.55);
+      background: rgba(255, 107, 43, 0.08);
+    }
+
+    .mat-name {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-on-dark);
+      margin-bottom: 6px;
+    }
+
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      border-left: 2px solid rgba(255, 255, 255, 0.42);
+      border-right: 2px solid rgba(255, 255, 255, 0.42);
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
       text-align: center;
-      padding: 55px 20px;
+      color: var(--ink-on-dark);
     }
 
-    .page-header h1 {
-      color: #173b63;
-      font-size: 36px;
-      margin-bottom: 10px;
+    .mat-grid .rot { color: var(--arm-l1); }
+    .mat-grid .tr { color: var(--arm-l2); }
+
+    /* Light Guided Challenges Chapter */
+    .challenges-chapter {
+      padding: 88px 0 104px;
     }
 
-    .page-header p {
-      color: #52677e;
-      font-size: 16px;
+    .challenges-chapter h2 {
+      margin: 0 0 36px;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      color: var(--ink-on-light);
     }
 
-    /* Content */
-    .container {
-      max-width: 1100px;
-      margin: 45px auto;
-      padding: 0 20px;
+    .challenge-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
     }
 
-    .section-title {
-      text-align: center;
-      color: #173b63;
-      margin-bottom: 30px;
-      font-size: 27px;
+    .challenge-tile {
+      padding: 30px 26px;
+      border-radius: var(--radius-tile);
+      background: var(--surface-light);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 280ms var(--ease-apple), box-shadow 280ms var(--ease-apple);
     }
 
-    .video-card {
-      background: white;
-      border-radius: 12px;
-      padding: 25px;
-      margin-bottom: 30px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    .challenge-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.2);
     }
 
-    /* Footer */
-    footer {
-      background: #173b63;
-      color: white;
-      text-align: center;
-      padding: 20px;
-      margin-top: 50px;
+    .challenge-tile h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      color: var(--ink-on-light);
     }
 
-    /* Responsive */
+    .challenge-tile p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted-on-light);
+      flex: 1 1 auto;
+    }
+
+    .challenge-tile button {
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1020px) {
+      .lab-frame { grid-template-columns: minmax(0, 1fr); }
+      .canvas-pane { border-right: 0; border-bottom: 1px solid var(--hairline-dark); }
+      .challenge-row { grid-template-columns: minmax(0, 1fr); }
+    }
+
     @media (max-width: 600px) {
-      nav {
-        flex-direction: column;
-      }
-
-      nav ul {
-        justify-content: center;
-        gap: 14px;
-      }
-
-      .page-header h1 {
-        font-size: 28px;
-      }
-
-      .video-card {
-        padding: 15px;
-      }
-    }
-
-    /* Styles for the simulation only. */
-    .sim { max-width: 680px; margin: 0 auto; }
-    .sim canvas { width: 100%; height: auto; display: block; border: 1px solid #e6e8ec; border-radius: 10px; background: #fff; }
-    .sim .controls { display: grid; gap: 0.75rem; margin: 1rem 0; }
-    .sim label { display: flex; justify-content: space-between; font-weight: 600; }
-    .sim input[type=range] { width: 100%; }
-    .sim .readout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; text-align: center; }
-    .sim .readout div { background: #f3f5f8; border-radius: 8px; padding: 0.5rem; }
-    .sim .readout small { display: block; color: #6b7280; }
-    .sim .readout strong { font-size: 1.15rem; }
-    .sim #cupStatus { color: #2e9d5b; font-weight: 600; min-height: 1.5em; text-align: center; margin: 0.5rem 0 0; }
-    @media (max-width: 520px) { .sim .readout { grid-template-columns: repeat(2, 1fr); } }
-
-    /* Spacing and button style lost to the reset above */
-    .sim #cupStatus + p {
-      margin-top: 0.75rem;
-    }
-
-    .sim #resetArm {
-      padding: 11px 22px;
-      border: 2px solid #173b63;
-      border-radius: 8px;
-      background: #173b63;
-      color: white;
-      font: inherit;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .sim #resetArm:focus-visible {
-      outline: 3px solid #1f6fd1;
-      outline-offset: 3px;
+      .tel-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .matrix-pair { grid-template-columns: minmax(0, 1fr); }
+      .lens-switch { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Navigation Bar -->
-  <nav>
-    <h2>2D Robotic Arm</h2>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+          <line x1="6" y1="22" x2="15" y2="12" stroke="#f5f5f7" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="15" y1="12" x2="23" y2="7" stroke="#2997ff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="6" cy="22" r="2.2" fill="#f5f5f7"/>
+          <circle cx="15" cy="12" r="2.2" fill="#000000" stroke="#f5f5f7" stroke-width="1.6"/>
+          <circle cx="23" cy="7" r="2.4" fill="#22c55e"/>
+        </svg>
+        <span>2D Robot Arm</span>
+      </a>
 
-    <ul>
-      <li><a href="index.html">Home</a></li>
-      <li><a href="video-gallery.html">Video Gallery</a></li>
-      <li><a href="interactive-learning.html" class="active" aria-current="page">Interactive Learning</a></li>
-      <li><a href="reflection.html">Reflection</a></li>
-    </ul>
-  </nav>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
 
-  <!-- Page Header -->
-  <header class="page-header">
-    <h1>Interactive Learning</h1>
-    <p>Move the two sliders to bend the shoulder and the elbow. Can you get the hand to the green cup?</p>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html" aria-current="page">Interactive Lab</a>
+        <a href="reflection.html">Reflection</a>
+      </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
-  <main class="container">
-    <h2 class="section-title">How a Robot Arm Reaches a Cup</h2>
-
-    <div class="video-card">
-    <section class="sim" aria-label="Robot arm simulation">
-      <canvas id="armCanvas" width="640" height="420" role="img"
-              aria-label="Two-link robot arm with a shoulder, an elbow and a hand, and a green cup"></canvas>
-
-      <div class="controls">
-        <div>
-          <label for="theta1">Shoulder angle θ1 <span id="theta1Value">30°</span></label>
-          <input type="range" id="theta1" min="0" max="180" step="1" value="30">
+  <main id="main-content">
+    <section class="chapter-dark console-chapter" aria-labelledby="lab-title">
+      <div class="container-wide">
+        <div class="console-head">
+          <div>
+            <h1 id="lab-title">Interactive Lab.</h1>
+            <p>Drag the green cup or steer the sliders. Switch lenses to inspect the same pose visually, with right triangles, or as 3&times;3 matrices.</p>
+          </div>
+          <div class="lens-switch" role="group" aria-label="Select explanation level">
+            <button type="button" class="lens-btn" data-lens="junior" aria-pressed="false">Junior: Visual</button>
+            <button type="button" class="lens-btn" data-lens="highschool" aria-pressed="false">High School: Trig</button>
+            <button type="button" class="lens-btn" data-lens="undergrad" aria-pressed="true">Undergrad: Matrices</button>
+          </div>
         </div>
-        <div>
-          <label for="theta2">Elbow angle θ2 <span id="theta2Value">60°</span></label>
-          <input type="range" id="theta2" min="-150" max="150" step="1" value="60">
+
+        <div class="lab-frame">
+          <div class="canvas-pane">
+            <div class="toolbar">
+              <span class="reach-pill ok" id="reach-status">Cup reached (0.00 u)</span>
+              <div class="tool-group">
+                <button type="button" class="tool-btn" id="btn-move-cup">Move Arm to Cup</button>
+                <button type="button" class="tool-btn" id="btn-sweep" aria-pressed="false">Sweep Demo</button>
+                <button type="button" class="tool-btn" id="btn-trace" aria-pressed="false">Trace Path</button>
+                <button type="button" class="tool-btn" id="btn-reset">Reset</button>
+              </div>
+            </div>
+
+            <svg id="lab-svg" viewBox="0 0 560 440" width="560" height="440" role="img" aria-label="Interactive two-link 2D robot arm simulator workspace with draggable green target cup">
+              <circle id="ws-outer" cx="280" cy="260" r="180.2" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="4 6"/>
+              <circle id="ws-inner" cx="280" cy="260" r="31.8" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" stroke-dasharray="3 5"/>
+
+              <line x1="34" y1="260" x2="526" y2="260" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+              <line x1="280" y1="422" x2="280" y2="26" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+              <text x="532" y="264" font-size="11" fill="#a1a1aa" font-family="JetBrains Mono, monospace">+x</text>
+              <text x="280" y="18" font-size="11" fill="#a1a1aa" font-family="JetBrains Mono, monospace" text-anchor="middle">+y</text>
+
+              <polyline id="trace-line" fill="none" stroke="#2997ff" stroke-opacity="0.72" stroke-width="2" stroke-dasharray="4 3" points=""/>
+
+              <g id="trig-guides" class="hidden">
+                <line id="tri-1x" stroke="#2997ff" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <line id="tri-1y" stroke="#2997ff" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <line id="tri-2x" stroke="#ff6b2b" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <line id="tri-2y" stroke="#ff6b2b" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <text id="tri-lbl-1" font-size="10.5" fill="#2997ff" font-weight="600" font-family="JetBrains Mono, monospace"></text>
+                <text id="tri-lbl-2" font-size="10.5" fill="#ff6b2b" font-weight="600" font-family="JetBrains Mono, monospace"></text>
+              </g>
+
+              <line id="ext-line" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <path id="lab-arc-q1" fill="none" stroke="rgba(41,151,255,0.8)" stroke-width="1.5"/>
+              <path id="lab-arc-q2" fill="none" stroke="rgba(255,107,43,0.85)" stroke-width="1.5"/>
+
+              <g id="wrong-arm" opacity="0">
+                <line id="w-l1" stroke="#ff6b2b" stroke-opacity="0.48" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 5"/>
+                <line id="w-l2" stroke="#ff6b2b" stroke-opacity="0.78" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 5"/>
+                <circle id="w-tip" r="6" fill="#000000" stroke="#ff6b2b" stroke-width="2.5"/>
+                <line id="w-err-line" stroke="#ff6b2b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <text id="w-lbl" font-size="11" font-weight="700" fill="#ff6b2b" font-family="JetBrains Mono, monospace"></text>
+              </g>
+
+              <line id="lab-l1" stroke="#2997ff" stroke-width="11" stroke-linecap="round"/>
+              <line id="lab-l2" stroke="#ff6b2b" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="280" cy="260" r="7" fill="#000000" stroke="#f5f5f7" stroke-width="2"/>
+              <circle id="lab-j2" r="6" fill="#000000" stroke="#f5f5f7" stroke-width="2.2"/>
+
+              <circle id="lab-cup-ripple" class="cup-ripple-ring" cx="333" cy="94" r="12"/>
+              <g id="lab-cup" style="cursor: grab;">
+                <circle r="15" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <circle r="8.5" fill="#22c55e" stroke="#000000" stroke-width="2"/>
+                <circle r="3" fill="#ffffff"/>
+              </g>
+
+              <circle id="lab-tip" r="4" fill="#ffffff"/>
+
+              <text x="280" y="280" font-size="10.5" fill="#a1a1aa" font-family="JetBrains Mono, monospace" text-anchor="middle">Base (0,0)</text>
+              <text id="lbl-j2" font-size="10.5" font-weight="600" fill="#f5f5f7" font-family="JetBrains Mono, monospace"></text>
+              <text id="lbl-tip" font-size="10.5" font-weight="600" fill="#f5f5f7" font-family="JetBrains Mono, monospace"></text>
+            </svg>
+
+            <div class="tel-row tabular">
+              <div class="tel-cell"><span class="tel-label">Joint 2</span><span class="tel-val" id="tel-j2">(5.00, 8.66)</span></div>
+              <div class="tel-cell"><span class="tel-label">Hand (x, y)</span><span class="tel-val" id="tel-ee">(5.00, 15.66)</span></div>
+              <div class="tel-cell"><span class="tel-label">Reach</span><span class="tel-val" id="tel-r">16.44 u</span></div>
+              <div class="tel-cell"><span class="tel-label">Heading</span><span class="tel-val" id="tel-ang">90.0&deg;</span></div>
+            </div>
+          </div>
+
+          <div class="controls-pane">
+            <div class="slider-row">
+              <div class="slider-top"><label for="s-q1">Shoulder Angle (q<sub>1</sub>)</label><span id="v-q1">60&deg;</span></div>
+              <input id="s-q1" class="arm-slider" type="range" min="-180" max="180" step="1" value="60">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top"><label for="s-q2">Elbow Angle (q<sub>2</sub>)</label><span class="l2" id="v-q2">30&deg;</span></div>
+              <input id="s-q2" class="arm-slider l2" type="range" min="-180" max="180" step="1" value="30">
+            </div>
+
+            <div class="slider-pair">
+              <div class="slider-row">
+                <div class="slider-top"><label for="s-a1">Link 1 (a<sub>1</sub>)</label><span id="v-a1">10</span></div>
+                <input id="s-a1" class="arm-slider" type="range" min="4" max="12" step="1" value="10">
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><label for="s-a2">Link 2 (a<sub>2</sub>)</label><span class="l2" id="v-a2">7</span></div>
+                <input id="s-a2" class="arm-slider l2" type="range" min="3" max="10" step="1" value="7">
+              </div>
+            </div>
+
+            <div class="math-box hidden" id="pane-junior">
+              <h2>Visual Mode</h2>
+              <p>Drag the green cup anywhere inside the circle. Turn the sliders or tap <strong>Move Arm to Cup</strong> to reach it.</p>
+              <div class="eq-block" id="junior-feedback">Target reached. The hand is right on top of the green cup.</div>
+            </div>
+
+            <div class="math-box hidden" id="pane-highschool">
+              <h2>Right-Triangle Trigonometry</h2>
+              <p>Dashed blue and orange legs on the plot match each step below:</p>
+              <div class="eq-block tabular" id="trig-eq"></div>
+            </div>
+
+            <div class="math-box" id="pane-undergrad">
+              <h2>3&times;3 Matrices &amp; Mistake Lab</h2>
+              <div class="mistake-row" role="group" aria-label="Matrix order comparison">
+                <button type="button" class="mistake-btn" data-mode="correct" aria-pressed="true">Correct: T<sub>01</sub>&middot;T<sub>12</sub></button>
+                <button type="button" class="mistake-btn err" data-mode="swap" aria-pressed="false">Mistake 1: T<sub>12</sub>&middot;T<sub>01</sub></button>
+                <button type="button" class="mistake-btn err" data-mode="double" aria-pressed="false">Mistake 2: Double q<sub>1</sub></button>
+              </div>
+              <div class="matrix-pair tabular">
+                <div class="mat-card"><span class="mat-name">T<sub>01</sub> (Base to Elbow)</span><div class="mat-grid" id="mat-t01"></div></div>
+                <div class="mat-card"><span class="mat-name">T<sub>12</sub> (Elbow to Hand)</span><div class="mat-grid" id="mat-t12"></div></div>
+                <div class="mat-card result" id="mat-result-card"><span class="mat-name" id="mat-result-name">T02 = T01 * T12</span><div class="mat-grid" id="mat-t02"></div></div>
+              </div>
+              <p id="mistake-note">Blue entries rotate the frame; orange entries translate to the next joint.</p>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="readout" aria-live="polite">
-        <div><small>θ1</small><strong id="theta1Out"></strong></div>
-        <div><small>θ2</small><strong id="theta2Out"></strong></div>
-        <div><small>Hand x</small><strong id="handX"></strong></div>
-        <div><small>Hand y</small><strong id="handY"></strong></div>
-      </div>
-      <p id="cupStatus"></p>
-      <p style="text-align:center"><button type="button" id="resetArm">Reset to 30° and 60°</button></p>
     </section>
-    </div>
 
-    <section id="explanation">
-      <!-- MARYAM: explanation of the simulation goes here -->
+    <section class="chapter-light challenges-chapter" aria-labelledby="challenges-title">
+      <div class="container-wide">
+        <h2 id="challenges-title">Guided Challenges</h2>
+        <div class="challenge-row">
+          <article class="challenge-tile">
+            <h3>Worked Example 1: (60&deg;, 30&deg;)</h3>
+            <p>Matches Video 3 at 1:51. Total angle is 90&deg;, pointing Link 2 straight up to (5.0000, 15.6603).</p>
+            <button type="button" class="pill-outline-light" data-preset="ex1">Load (60&deg;, 30&deg;)</button>
+          </article>
+          <article class="challenge-tile">
+            <h3>Simulator Check: (30&deg;, 45&deg;)</h3>
+            <p>Matches Video 3 at 3:34. Joint 2 sits at (8.6603, 5.0000) and the tip lands at (10.4720, 11.7615).</p>
+            <button type="button" class="pill-outline-light" data-preset="ex2">Load (30&deg;, 45&deg;)</button>
+          </article>
+          <article class="challenge-tile">
+            <h3>Random Cup Challenge</h3>
+            <p>Spawns a guaranteed reachable cup inside your workspace annulus. Steer the arm onto it.</p>
+            <button type="button" class="pill-outline-light" id="btn-random-cup">Spawn New Cup</button>
+          </article>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer>
-    <p>Forward Kinematics of a Simple 2D Robot Arm</p>
-    <p>Robotics Education Project</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>2D Robot Arm</strong>
+        <span>UPM CSC4702-2 Robotics System Development</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html">Interactive Lab</a>
+        <a href="reflection.html">Reflection</a>
+      </nav>
+    </div>
   </footer>
 
-  <script src="interactive.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var FK = window.FKMath;
+      var OX = 280, OY = 260, SCALE = 10.6;
+
+      var sQ1 = document.getElementById("s-q1"), sQ2 = document.getElementById("s-q2");
+      var sA1 = document.getElementById("s-a1"), sA2 = document.getElementById("s-a2");
+      var vQ1 = document.getElementById("v-q1"), vQ2 = document.getElementById("v-q2");
+      var vA1 = document.getElementById("v-a1"), vA2 = document.getElementById("v-a2");
+      var svg = document.getElementById("lab-svg");
+      var wsOuter = document.getElementById("ws-outer"), wsInner = document.getElementById("ws-inner");
+      var labL1 = document.getElementById("lab-l1"), labL2 = document.getElementById("lab-l2");
+      var labJ2 = document.getElementById("lab-j2"), labTip = document.getElementById("lab-tip");
+      var labCup = document.getElementById("lab-cup"), labCupRipple = document.getElementById("lab-cup-ripple");
+      var extLine = document.getElementById("ext-line"), arcQ1 = document.getElementById("lab-arc-q1"), arcQ2 = document.getElementById("lab-arc-q2");
+      var lblJ2 = document.getElementById("lbl-j2"), lblTip = document.getElementById("lbl-tip");
+      var traceLine = document.getElementById("trace-line");
+      var trigGuides = document.getElementById("trig-guides");
+      var tri1x = document.getElementById("tri-1x"), tri1y = document.getElementById("tri-1y");
+      var tri2x = document.getElementById("tri-2x"), tri2y = document.getElementById("tri-2y");
+      var triLbl1 = document.getElementById("tri-lbl-1"), triLbl2 = document.getElementById("tri-lbl-2");
+      var wrongArm = document.getElementById("wrong-arm"), wL1 = document.getElementById("w-l1"), wL2 = document.getElementById("w-l2");
+      var wTip = document.getElementById("w-tip"), wErrLine = document.getElementById("w-err-line"), wLbl = document.getElementById("w-lbl");
+      var reachStatus = document.getElementById("reach-status");
+      var telJ2 = document.getElementById("tel-j2"), telEE = document.getElementById("tel-ee"), telR = document.getElementById("tel-r"), telAng = document.getElementById("tel-ang");
+      var juniorFeedback = document.getElementById("junior-feedback"), trigEq = document.getElementById("trig-eq");
+      var matT01 = document.getElementById("mat-t01"), matT12 = document.getElementById("mat-t12"), matT02 = document.getElementById("mat-t02");
+      var matResultCard = document.getElementById("mat-result-card"), matResultName = document.getElementById("mat-result-name"), mistakeNote = document.getElementById("mistake-note");
+      var lensBtns = Array.prototype.slice.call(document.querySelectorAll(".lens-btn"));
+      var mistakeBtns = Array.prototype.slice.call(document.querySelectorAll(".mistake-btn"));
+      var btnTrace = document.getElementById("btn-trace"), btnSweep = document.getElementById("btn-sweep");
+
+      var lens = "undergrad", matrixMode = "correct", cupX = 5.0, cupY = 15.6603;
+      var tracing = false, tracePts = [], draggingCup = false, wasReached = true;
+      var animRaf = null, sweeping = false, sweepStart = 0;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function toPx(x, y) { return { x: OX + x * SCALE, y: OY - y * SCALE }; }
+
+      function describeArc(cx, cy, r, startDeg, sweepDeg) {
+        if (Math.abs(sweepDeg) < 1) return "";
+        var cl = Math.max(Math.min(sweepDeg, 359.5), -359.5);
+        var s = FK.degToRad(startDeg), e = FK.degToRad(startDeg + cl);
+        var x1 = cx + r * Math.cos(s), y1 = cy - r * Math.sin(s);
+        var x2 = cx + r * Math.cos(e), y2 = cy - r * Math.sin(e);
+        return "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " A " + r + " " + r + " 0 " + (Math.abs(cl) > 180 ? 1 : 0) + " " + (cl >= 0 ? 0 : 1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+      }
+
+      function fillMatrix(el, M) {
+        el.innerHTML = "";
+        for (var r = 0; r < 3; r++) {
+          for (var c = 0; c < 3; c++) {
+            var span = document.createElement("span");
+            if (r < 2 && c < 2) span.className = "rot";
+            else if (r < 2 && c === 2) span.className = "tr";
+            span.textContent = FK.fmt(M[r][c], r < 2 && c === 2 ? 2 : 3);
+            el.appendChild(span);
+          }
+        }
+      }
+
+      function setLens(next) {
+        lens = next;
+        lensBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lens === lens ? "true" : "false"); });
+        document.getElementById("pane-junior").classList.toggle("hidden", lens !== "junior");
+        document.getElementById("pane-highschool").classList.toggle("hidden", lens !== "highschool");
+        document.getElementById("pane-undergrad").classList.toggle("hidden", lens !== "undergrad");
+        trigGuides.classList.toggle("hidden", lens !== "highschool");
+        render();
+      }
+
+      function render() {
+        var a1 = Number(sA1.value), a2 = Number(sA2.value), q1 = Number(sQ1.value), q2 = Number(sQ2.value);
+        vA1.textContent = a1; vA2.textContent = a2; vQ1.textContent = q1 + "\u00B0"; vQ2.textContent = q2 + "\u00B0";
+        wsOuter.setAttribute("r", ((a1 + a2) * SCALE).toFixed(1));
+        wsInner.setAttribute("r", (Math.abs(a1 - a2) * SCALE).toFixed(1));
+
+        var fk = FK.solveFK(a1, a2, q1, q2);
+        var j2p = toPx(fk.j2x, fk.j2y), eep = toPx(fk.eex, fk.eey), cupp = toPx(cupX, cupY);
+        labL1.setAttribute("x1", OX); labL1.setAttribute("y1", OY); labL1.setAttribute("x2", j2p.x.toFixed(1)); labL1.setAttribute("y2", j2p.y.toFixed(1));
+        labL2.setAttribute("x1", j2p.x.toFixed(1)); labL2.setAttribute("y1", j2p.y.toFixed(1)); labL2.setAttribute("x2", eep.x.toFixed(1)); labL2.setAttribute("y2", eep.y.toFixed(1));
+        labJ2.setAttribute("cx", j2p.x.toFixed(1)); labJ2.setAttribute("cy", j2p.y.toFixed(1));
+        labTip.setAttribute("cx", eep.x.toFixed(1)); labTip.setAttribute("cy", eep.y.toFixed(1));
+        labCup.setAttribute("transform", "translate(" + cupp.x.toFixed(1) + ", " + cupp.y.toFixed(1) + ")");
+        labCupRipple.setAttribute("cx", cupp.x.toFixed(1)); labCupRipple.setAttribute("cy", cupp.y.toFixed(1));
+
+        var r1 = FK.degToRad(q1);
+        extLine.setAttribute("x1", j2p.x.toFixed(1)); extLine.setAttribute("y1", j2p.y.toFixed(1));
+        extLine.setAttribute("x2", (j2p.x + 42 * Math.cos(r1)).toFixed(1)); extLine.setAttribute("y2", (j2p.y - 42 * Math.sin(r1)).toFixed(1));
+        arcQ1.setAttribute("d", describeArc(OX, OY, 34, 0, q1));
+        arcQ2.setAttribute("d", describeArc(j2p.x, j2p.y, 26, q1, q2));
+
+        lblJ2.setAttribute("x", (j2p.x + 12).toFixed(1)); lblJ2.setAttribute("y", (j2p.y + 4).toFixed(1));
+        lblJ2.textContent = lens === "junior" ? "Elbow" : "J2";
+        lblTip.setAttribute("x", (eep.x + 12).toFixed(1)); lblTip.setAttribute("y", (eep.y - 10).toFixed(1));
+        lblTip.textContent = lens === "junior" ? "Hand" : "(" + FK.fmt(fk.eex, 2) + ", " + FK.fmt(fk.eey, 2) + ")";
+
+        if (tracing) {
+          var pt = eep.x.toFixed(1) + "," + eep.y.toFixed(1);
+          if (tracePts[tracePts.length - 1] !== pt) {
+            tracePts.push(pt);
+            if (tracePts.length > 260) tracePts.shift();
+          }
+          traceLine.setAttribute("points", tracePts.join(" "));
+        }
+
+        telJ2.textContent = "(" + FK.fmt(fk.j2x, 2) + ", " + FK.fmt(fk.j2y, 2) + ")";
+        telEE.textContent = "(" + FK.fmt(fk.eex, 2) + ", " + FK.fmt(fk.eey, 2) + ")";
+        telR.textContent = FK.fmt(fk.reach, 2) + " u";
+        telAng.textContent = FK.fmt(fk.heading, 1) + "\u00B0";
+
+        var dist = Math.hypot(fk.eex - cupX, fk.eey - cupY);
+        var reached = dist < 0.6;
+        if (reached) {
+          reachStatus.textContent = "Cup reached (" + FK.fmt(dist, 2) + " u)";
+          reachStatus.className = "reach-pill ok";
+          juniorFeedback.textContent = "Target reached. The hand is on the green cup at (" + FK.fmt(cupX, 1) + ", " + FK.fmt(cupY, 1) + ").";
+          if (!wasReached && !reduceMotion) FK.triggerAnimate(labCupRipple, "is-firing");
+        } else {
+          reachStatus.textContent = "Offset: " + FK.fmt(dist, 2) + " u";
+          reachStatus.className = "reach-pill warn";
+          juniorFeedback.textContent = "Adjust the sliders, or tap Move Arm to Cup to animate the arm into position.";
+        }
+        wasReached = reached;
+
+        tri1x.setAttribute("x1", OX); tri1x.setAttribute("y1", OY); tri1x.setAttribute("x2", j2p.x.toFixed(1)); tri1x.setAttribute("y2", OY);
+        tri1y.setAttribute("x1", j2p.x.toFixed(1)); tri1y.setAttribute("y1", OY); tri1y.setAttribute("x2", j2p.x.toFixed(1)); tri1y.setAttribute("y2", j2ySafe(j2p.y));
+        tri2x.setAttribute("x1", j2p.x.toFixed(1)); tri2x.setAttribute("y1", j2p.y.toFixed(1)); tri2x.setAttribute("x2", eep.x.toFixed(1)); tri2x.setAttribute("y2", j2p.y.toFixed(1));
+        tri2y.setAttribute("x1", eep.x.toFixed(1)); tri2y.setAttribute("y1", j2p.y.toFixed(1)); tri2y.setAttribute("x2", eep.x.toFixed(1)); tri2y.setAttribute("y2", eep.y.toFixed(1));
+        triLbl1.setAttribute("x", ((OX + j2p.x) / 2).toFixed(1)); triLbl1.setAttribute("y", (OY + 15).toFixed(1)); triLbl1.textContent = "x1=" + FK.fmt(fk.j2x, 1);
+        triLbl2.setAttribute("x", (eep.x + 8).toFixed(1)); triLbl2.setAttribute("y", ((j2p.y + eep.y) / 2).toFixed(1)); triLbl2.textContent = "dy=" + FK.fmt(fk.eey - fk.j2y, 1);
+
+        var qSum = q1 + q2;
+        trigEq.textContent = "x1 = " + a1 + " * cos(" + q1 + " deg) = " + FK.fmt(fk.j2x, 4) + "\ny1 = " + a1 + " * sin(" + q1 + " deg) = " + FK.fmt(fk.j2y, 4) + "\n\nx2 = x1 + " + a2 + " * cos(" + qSum + " deg) = " + FK.fmt(fk.eex, 4) + "\ny2 = y1 + " + a2 + " * sin(" + qSum + " deg) = " + FK.fmt(fk.eey, 4);
+
+        fillMatrix(matT01, fk.T01);
+        fillMatrix(matT12, fk.T12);
+
+        if (lens === "undergrad" && matrixMode !== "correct") {
+          var Mw, wx1, wy1, wex, wey;
+          if (matrixMode === "swap") {
+            Mw = FK.matMul3(fk.T12, fk.T01);
+            wx1 = fk.T12[0][2]; wy1 = fk.T12[1][2]; wex = Mw[0][2]; wey = Mw[1][2];
+            matResultName.textContent = "WRONG: T12 * T01 (Reversed Order)";
+          } else {
+            Mw = FK.matMul3(fk.T01, FK.linkTransform(a2, q1 + q2));
+            wx1 = fk.j2x; wy1 = fk.j2y; wex = Mw[0][2]; wey = Mw[1][2];
+            matResultName.textContent = "WRONG: T01 * T12(q1+q2) (Double-Counted q1)";
+          }
+          var err = Math.hypot(wex - fk.eex, wey - fk.eey);
+          fillMatrix(matT02, Mw);
+          matResultCard.classList.add("wrong"); matResultCard.classList.remove("result");
+          mistakeNote.textContent = "Wrong tip lands at (" + FK.fmt(wex, 4) + ", " + FK.fmt(wey, 4) + "), missing by " + FK.fmt(err, 4) + " units.";
+
+          var wj2p = toPx(wx1, wy1), weep = toPx(wex, wey);
+          wL1.setAttribute("x1", OX); wL1.setAttribute("y1", OY); wL1.setAttribute("x2", wj2p.x.toFixed(1)); wL1.setAttribute("y2", wj2p.y.toFixed(1));
+          wL2.setAttribute("x1", wj2p.x.toFixed(1)); wL2.setAttribute("y1", wj2p.y.toFixed(1)); wL2.setAttribute("x2", weep.x.toFixed(1)); wL2.setAttribute("y2", weep.y.toFixed(1));
+          wTip.setAttribute("cx", weep.x.toFixed(1)); wTip.setAttribute("cy", weep.y.toFixed(1));
+          wErrLine.setAttribute("x1", eep.x.toFixed(1)); wErrLine.setAttribute("y1", eep.y.toFixed(1)); wErrLine.setAttribute("x2", weep.x.toFixed(1)); wErrLine.setAttribute("y2", weep.y.toFixed(1));
+          wLbl.setAttribute("x", (weep.x + 10).toFixed(1)); wLbl.setAttribute("y", (weep.y + 14).toFixed(1)); wLbl.textContent = "MISS " + FK.fmt(err, 2) + " u";
+          wrongArm.setAttribute("opacity", "1");
+        } else {
+          fillMatrix(matT02, fk.T02);
+          matResultCard.classList.add("result"); matResultCard.classList.remove("wrong");
+          matResultName.textContent = "T02 = T01 * T12";
+          mistakeNote.textContent = "Blue entries rotate the frame; orange entries translate to the next joint.";
+          wrongArm.setAttribute("opacity", "0");
+        }
+      }
+
+      function j2ySafe(y) { return y.toFixed(1); }
+
+      function stopMotion() {
+        if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
+        if (sweeping) {
+          sweeping = false;
+          btnSweep.setAttribute("aria-pressed", "false");
+          btnSweep.textContent = "Sweep Demo";
+        }
+      }
+
+      function animateTo(a1T, a2T, q1T, q2T, dur) {
+        stopMotion();
+        if (reduceMotion) { sA1.value = a1T; sA2.value = a2T; sQ1.value = Math.round(q1T); sQ2.value = Math.round(q2T); render(); return; }
+        var a1S = Number(sA1.value), a2S = Number(sA2.value), q1S = Number(sQ1.value), q2S = Number(sQ2.value);
+        var dq1 = FK.normalizeDeg(q1T - q1S), dq2 = FK.normalizeDeg(q2T - q2S), t0 = performance.now(), d = dur || 580;
+        function step(now) {
+          var u = Math.min((now - t0) / d, 1), e = 1 - Math.pow(1 - u, 3);
+          sA1.value = Math.round(a1S + (a1T - a1S) * e); sA2.value = Math.round(a2S + (a2T - a2S) * e);
+          sQ1.value = Math.round(q1S + dq1 * e); sQ2.value = Math.round(q2S + dq2 * e);
+          render();
+          animRaf = u < 1 ? requestAnimationFrame(step) : null;
+        }
+        animRaf = requestAnimationFrame(step);
+      }
+
+      [sQ1, sQ2, sA1, sA2].forEach(function (el) { el.addEventListener("input", function () { stopMotion(); render(); }); });
+
+      btnSweep.addEventListener("click", function () {
+        if (sweeping) { stopMotion(); return; }
+        stopMotion();
+        sweeping = true; tracing = true; tracePts = [];
+        btnTrace.setAttribute("aria-pressed", "true");
+        btnSweep.setAttribute("aria-pressed", "true");
+        btnSweep.textContent = "Stop Sweep";
+        sweepStart = performance.now();
+        function frame(now) {
+          if (!sweeping) return;
+          var sec = (now - sweepStart) / 1000;
+          sQ1.value = Math.round(68 + 52 * Math.sin(sec * 0.9));
+          sQ2.value = Math.round(54 * Math.sin(sec * 1.8));
+          render();
+          animRaf = requestAnimationFrame(frame);
+        }
+        animRaf = requestAnimationFrame(frame);
+      });
+
+      lensBtns.forEach(function (b) { b.addEventListener("click", function () { setLens(b.dataset.lens); }); });
+      mistakeBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          matrixMode = b.dataset.mode;
+          mistakeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.mode === matrixMode ? "true" : "false"); });
+          render();
+        });
+      });
+
+      btnTrace.addEventListener("click", function () {
+        tracing = !tracing;
+        btnTrace.setAttribute("aria-pressed", tracing ? "true" : "false");
+        if (!tracing) { tracePts = []; traceLine.setAttribute("points", ""); } else { render(); }
+      });
+
+      document.getElementById("btn-move-cup").addEventListener("click", function () {
+        var ik = FK.solveIK(Number(sA1.value), Number(sA2.value), cupX, cupY, false);
+        animateTo(Number(sA1.value), Number(sA2.value), ik.q1, ik.q2, 620);
+      });
+
+      function loadPreset(a1, a2, q1, q2) {
+        var fk = FK.solveFK(a1, a2, q1, q2);
+        cupX = fk.eex; cupY = fk.eey;
+        animateTo(a1, a2, q1, q2, 620);
+      }
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        stopMotion(); matrixMode = "correct";
+        mistakeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.mode === "correct" ? "true" : "false"); });
+        tracing = false; btnTrace.setAttribute("aria-pressed", "false"); tracePts = []; traceLine.setAttribute("points", "");
+        loadPreset(10, 7, 60, 30);
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          loadPreset(10, 7, b.dataset.preset === "ex1" ? 60 : 30, b.dataset.preset === "ex1" ? 30 : 45);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("btn-random-cup").addEventListener("click", function () {
+        var a1 = Number(sA1.value), a2 = Number(sA2.value);
+        var r = (Math.abs(a1 - a2) + 1.2) + Math.random() * ((a1 + a2 - 1.2) - (Math.abs(a1 - a2) + 1.2));
+        var th = (20 + Math.random() * 140) * Math.PI / 180;
+        cupX = r * Math.cos(th); cupY = r * Math.sin(th);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      function moveCup(clientX, clientY) {
+        var rect = svg.getBoundingClientRect();
+        var ik = FK.solveIK(Number(sA1.value), Number(sA2.value), ((clientX - rect.left) * (560 / rect.width) - OX) / SCALE, (OY - (clientY - rect.top) * (440 / rect.height)) / SCALE, false);
+        cupX = ik.targetX; cupY = ik.targetY;
+        render();
+      }
+      svg.addEventListener("pointerdown", function (e) { stopMotion(); draggingCup = true; labCup.style.cursor = "grabbing"; svg.setPointerCapture(e.pointerId); moveCup(e.clientX, e.clientY); });
+      svg.addEventListener("pointermove", function (e) { if (draggingCup) moveCup(e.clientX, e.clientY); });
+      svg.addEventListener("pointerup", function () { draggingCup = false; labCup.style.cursor = "grab"; });
+      svg.addEventListener("pointercancel", function () { draggingCup = false; labCup.style.cursor = "grab"; });
+
+      var q = new URLSearchParams(window.location.search).get("level");
+      setLens(q === "junior" || q === "highschool" || q === "undergrad" ? q : "undergrad");
+    })();
+  </script>
 </body>
 </html>

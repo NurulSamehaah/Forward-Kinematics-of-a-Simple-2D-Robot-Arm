@@ -4,150 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reflection and Acknowledgment | 2D Robot Arm Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <style>
-    :root {
-      --ground: #f7f9fc;
-      --surface: #ffffff;
-      --blueprint: #edf4fc;
-      --blueprint-hover: #dde9f7;
-      --navy: #0f2439;
-      --ink: #1e2d3d;
-      --ink-muted: #4a5d70;
-      --cobalt: #1b4f91;
-      --cobalt-hover: #163f75;
-      --copper: #9a3412;
-      --copper-bg: #fff7ed;
-      --hairline: rgba(15, 36, 57, 0.11);
-      --bezel-bg: rgba(15, 36, 57, 0.035);
-      --control-border: #64788c;
-      --radius-shell: 20px;
-      --radius-core: 14px;
-      --radius-control: 10px;
-      --shadow-plate: 0 22px 48px -24px rgba(15, 36, 57, 0.22);
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --font-display: "Aptos Display", "Bahnschrift", "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      --font-body: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-    }
-
-    body {
-      margin: 0;
-      font-family: var(--font-body);
-      background: var(--ground);
-      color: var(--ink);
-      line-height: 1.62;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Base interaction affordances */
-    a[href],
-    button:not(:disabled),
-    input[type="range"],
-    label[for] {
-      cursor: pointer;
-    }
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-    :focus-visible {
-      outline: 3px solid var(--navy);
-      outline-offset: 2px;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: 16px;
-      top: -64px;
-      z-index: 100;
-      background: var(--navy);
-      color: var(--surface);
-      padding: 10px 16px;
-      border-radius: var(--radius-control);
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .skip-link:focus-visible {
-      top: 12px;
-      outline-color: var(--cobalt);
-    }
-
-    /* Single-row architectural top bar (max 80px desktop) */
-    .site-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--hairline);
-    }
-    .header-inner {
-      width: min(1240px, 92%);
-      margin: 0 auto;
-      min-height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 10px 0;
-    }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--navy);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1.02rem;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      min-height: 44px;
-      padding-right: 4px;
-    }
-    .brand-link svg {
-      flex-shrink: 0;
-    }
-
-    nav.site-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    nav.site-nav a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 8px 14px;
-      border-radius: var(--radius-control);
-      border-bottom: 2px solid transparent;
-      color: var(--navy);
-      text-decoration: none;
-      font-size: 0.93rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    nav.site-nav a:hover {
-      background: var(--blueprint);
-      color: var(--cobalt);
-    }
-    nav.site-nav a:active {
-      background: var(--blueprint-hover);
-      transform: scale(0.98);
-    }
-    nav.site-nav a[aria-current="page"] {
-      background: var(--blueprint);
-      color: var(--cobalt);
-      border-bottom-color: var(--cobalt);
-      font-weight: 700;
-    }
-
+    /* Page-specific styles for Reflection & Acknowledgment (shared tokens, header, nav, footer live in assets/site.css) */
     main {
       width: min(1240px, 92%);
       margin: 0 auto;
@@ -913,6 +775,321 @@
         grid-template-columns: 1fr;
       }
     }
+    /* ===== Apple Contrast Chapters for Reflection Page ===== */
+    main {
+      width: 100% !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    main > section {
+      width: 100%;
+      margin-top: 0 !important;
+      padding: 84px max(4%, calc((100% - 1180px) / 2)) !important;
+    }
+
+    /* Dark Opening Hero Chapter (#000000) */
+    main > section.hero-grid {
+      background: #000000 !important;
+      color: #f5f5f7 !important;
+      padding-top: 64px !important;
+      padding-bottom: 88px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-display) !important;
+      color: #f5f5f7 !important;
+      letter-spacing: -0.035em !important;
+      line-height: 1.05 !important;
+    }
+
+    .hero-sub,
+    .hero-colophon {
+      color: #a1a1aa !important;
+    }
+
+    .btn-primary {
+      background: #0071e3 !important;
+      border-color: #0071e3 !important;
+      color: #ffffff !important;
+      border-radius: 980px !important;
+    }
+    .btn-primary:hover {
+      background: #0077ed !important;
+    }
+
+    .btn-secondary {
+      background: rgba(245, 245, 247, 0.08) !important;
+      border-color: rgba(245, 245, 247, 0.34) !important;
+      color: #f5f5f7 !important;
+      border-radius: 980px !important;
+    }
+    .btn-secondary:hover {
+      background: rgba(245, 245, 247, 0.16) !important;
+      color: #ffffff !important;
+    }
+
+    .bezel-shell {
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .bezel-core {
+      background: #111114 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 20px !important;
+      color: #f5f5f7 !important;
+    }
+
+    .workbench-head h2 {
+      color: #f5f5f7 !important;
+    }
+
+    .arm-spec {
+      background: rgba(41, 151, 255, 0.14) !important;
+      border-color: rgba(41, 151, 255, 0.38) !important;
+      color: #2997ff !important;
+    }
+
+    .preset-btn {
+      background: transparent !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #f5f5f7 !important;
+      border-radius: 980px !important;
+    }
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.10) !important;
+    }
+    .preset-btn[aria-pressed="true"] {
+      background: #0071e3 !important;
+      border-color: #0071e3 !important;
+      color: #ffffff !important;
+    }
+    .preset-btn.wrong-toggle[aria-pressed="true"] {
+      background: #ff6b2b !important;
+      border-color: #ff6b2b !important;
+      color: #000000 !important;
+    }
+
+    .plate-svg-wrap,
+    .matrix-panel,
+    .readout-strip {
+      background: #070709 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f5f5f7 !important;
+    }
+
+    .slider-label-row label,
+    .matrix-title,
+    .readout-strip {
+      color: #a1a1aa !important;
+    }
+
+    .slider-val,
+    .readout-strip strong {
+      color: #f5f5f7 !important;
+    }
+
+    .matrix-grid {
+      background: #000000 !important;
+      border-left-color: rgba(255, 255, 255, 0.48) !important;
+      border-right-color: rgba(255, 255, 255, 0.48) !important;
+      color: #f5f5f7 !important;
+    }
+    .matrix-grid span,
+    .matrix-grid div {
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #f5f5f7 !important;
+    }
+    .matrix-grid.is-wrong {
+      border-left-color: #ff6b2b !important;
+      border-right-color: #ff6b2b !important;
+      background: rgba(255, 107, 43, 0.10) !important;
+    }
+
+    .workbench-note {
+      background: rgba(41, 151, 255, 0.10) !important;
+      border-color: rgba(41, 151, 255, 0.30) !important;
+      color: #f5f5f7 !important;
+    }
+    .matrix-title.is-wrong,
+    .workbench-note.is-wrong {
+      background: rgba(255, 107, 43, 0.14) !important;
+      border-color: rgba(255, 107, 43, 0.45) !important;
+      color: #fb923c !important;
+    }
+
+    #arm-svg text {
+      fill: #f5f5f7 !important;
+    }
+
+    input[type="range"] {
+      accent-color: #2997ff;
+    }
+
+    /* Light Editorial Chapters (#f5f5f7 & #ffffff) */
+    main > section:not(.hero-grid) {
+      background: #f5f5f7 !important;
+      color: #1d1d1f !important;
+    }
+
+    main > section#glossary,
+    main > section.colophon {
+      background: #ffffff !important;
+    }
+
+    main > section:not(.hero-grid) h2,
+    main > section:not(.hero-grid) h3,
+    main > section:not(.hero-grid) .team-name {
+      color: #1d1d1f !important;
+      font-family: var(--font-display) !important;
+    }
+
+    main > section:not(.hero-grid) p,
+    main > section:not(.hero-grid) li,
+    main > section:not(.hero-grid) .dict-def {
+      color: #424245 !important;
+    }
+
+    main > section:not(.hero-grid) .dict-bm,
+    main > section:not(.hero-grid) .team-role,
+    main > section:not(.hero-grid) .glossary-count {
+      color: #6e6e73 !important;
+    }
+
+    .audience-feature-shell {
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .audience-feature,
+    .audience-plate,
+    .dict-card,
+    .empty-state {
+      background: #ffffff !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-radius: 16px !important;
+      color: #1d1d1f !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    section#glossary .dict-card {
+      background: #f5f5f7 !important;
+      border-color: rgba(0, 0, 0, 0.06) !important;
+      box-shadow: none !important;
+    }
+
+    .tier-index,
+    .dict-symbol,
+    .dict-topic {
+      color: #0071e3 !important;
+    }
+
+    .dict-topic {
+      background: rgba(0, 113, 227, 0.08) !important;
+      border-color: rgba(0, 113, 227, 0.22) !important;
+    }
+
+    .formula-strip {
+      background: #000000 !important;
+      border-color: #000000 !important;
+      color: #f5f5f7 !important;
+    }
+    .formula-strip span {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #e4e4e7 !important;
+    }
+    /* Keep full-bleed light sections crisp at 100% opacity while scrolling */
+    section.reveal-ready {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .search-block label {
+      color: #1d1d1f !important;
+    }
+    .search-block input {
+      background: #f5f5f7 !important;
+      border: 1px solid rgba(0, 0, 0, 0.16) !important;
+      color: #1d1d1f !important;
+      border-radius: 980px !important;
+    }
+    .search-block input::placeholder {
+      color: #6e6e73 !important;
+    }
+
+    .filter-btn,
+    .reset-btn {
+      background: #f5f5f7 !important;
+      border: 1px solid rgba(0, 0, 0, 0.14) !important;
+      color: #1d1d1f !important;
+      border-radius: 980px !important;
+    }
+    .filter-btn:hover,
+    .reset-btn:hover {
+      background: #e8e8ed !important;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: #0071e3 !important;
+      border-color: #0071e3 !important;
+      color: #ffffff !important;
+    }
+
+    .check-summary > div {
+      background: #ffffff !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      color: #1d1d1f !important;
+    }
+
+    .note-item,
+    .team-list li,
+    ol.ref-list li {
+      border-color: rgba(0, 0, 0, 0.10) !important;
+    }
+
+    footer.site-footer {
+      background: #000000 !important;
+      color: #a1a1aa !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+    footer.site-footer p,
+    footer.site-footer a {
+      color: #a1a1aa !important;
+    }
+    footer.site-footer strong {
+      color: #f5f5f7 !important;
+    }
+    footer.site-footer a:hover {
+      color: #ffffff !important;
+    }
+
+    /* Fix mobile override from older inline CSS */
+    @media (max-width: 767px) {
+      .header-inner {
+        flex-direction: row !important;
+        align-items: center !important;
+        padding: 0 !important;
+      }
+      nav.site-nav {
+        display: none !important;
+      }
+      nav.site-nav.is-open {
+        display: flex !important;
+      }
+      main > section {
+        padding: 56px 5% !important;
+      }
+      main > section.hero-grid {
+        padding-top: 36px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -921,24 +1098,29 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand-link" href="index.html">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-          <rect width="28" height="28" rx="7" fill="#0f2439"/>
-          <line x1="7" y1="21" x2="15" y2="12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="15" y1="12" x2="21" y2="7" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="7" cy="21" r="2.2" fill="#ffffff"/>
-          <circle cx="15" cy="12" r="2.2" fill="#0f2439" stroke="#ffffff" stroke-width="1.6"/>
-          <circle cx="21" cy="7" r="2.2" fill="#93c5fd"/>
+        <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+          <line x1="6" y1="22" x2="15" y2="12" stroke="#f5f5f7" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="15" y1="12" x2="23" y2="7" stroke="#2997ff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="6" cy="22" r="2.2" fill="#f5f5f7"/>
+          <circle cx="15" cy="12" r="2.2" fill="#000000" stroke="#f5f5f7" stroke-width="1.6"/>
+          <circle cx="23" cy="7" r="2.4" fill="#22c55e"/>
         </svg>
-        <span>2D Robot Arm Learning</span>
+        <span>2D Robot Arm</span>
       </a>
 
-      <nav class="site-nav" aria-label="Main navigation">
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="video-gallery.html">Video Gallery</a>
-        <a href="interactive-learning.html">Interactive Learning</a>
+        <a href="interactive-learning.html">Interactive Lab</a>
         <a href="reflection.html" aria-current="page">Reflection</a>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main-content">
@@ -973,39 +1155,39 @@
                 <desc id="arm-svg-desc">Shows the reachable workspace annulus from r = 3 to r = 17, Link 1 and Link 2, joint angle arcs q1 and q2, and optional dashed reference comparing T01 times T12 against wrong order T12 times T01.</desc>
 
                 <!-- Reachable workspace annulus: outer r = 17 (119px), inner r = 3 (21px) -->
-                <circle cx="180" cy="155" r="119" fill="#edf4fc" fill-opacity="0.55" stroke="#64788c" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 4"/>
-                <circle cx="180" cy="155" r="21" fill="#f7f9fc" stroke="#64788c" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+                <circle cx="180" cy="155" r="119" fill="rgba(34,211,238,0.04)" stroke="rgba(34,211,238,0.32)" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="180" cy="155" r="21" fill="rgba(6,10,18,0.8)" stroke="rgba(251,146,60,0.36)" stroke-width="1" stroke-dasharray="3 3"/>
 
                 <!-- Axes -->
-                <line x1="36" y1="155" x2="326" y2="155" stroke="#64788c" stroke-opacity="0.55" stroke-width="1"/>
-                <line x1="180" y1="286" x2="180" y2="20" stroke="#64788c" stroke-opacity="0.55" stroke-width="1"/>
-                <text x="330" y="159" font-size="10.5" fill="#4a5d70" font-family="Consolas, monospace">+x</text>
-                <text x="180" y="13" font-size="10.5" fill="#4a5d70" font-family="Consolas, monospace" text-anchor="middle">+y</text>
-                <text x="299" y="149" font-size="9" fill="#4a5d70" font-family="Consolas, monospace" text-anchor="end">r=17</text>
+                <line x1="36" y1="155" x2="326" y2="155" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                <line x1="180" y1="286" x2="180" y2="20" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                <text x="330" y="159" font-size="10.5" fill="#94a3b8" font-family="Consolas, monospace">+x</text>
+                <text x="180" y="13" font-size="10.5" fill="#94a3b8" font-family="Consolas, monospace" text-anchor="middle">+y</text>
+                <text x="299" y="149" font-size="9" fill="#94a3b8" font-family="Consolas, monospace" text-anchor="end">r=17</text>
 
                 <!-- Link 1 extension line for relative angle q2 -->
-                <line id="link1-ext" x1="215" y1="94.4" x2="230" y2="68.4" stroke="#64788c" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <line id="link1-ext" x1="215" y1="94.4" x2="230" y2="68.4" stroke="rgba(255,255,255,0.32)" stroke-width="1.2" stroke-dasharray="3 3"/>
 
                 <!-- Angle arcs -->
-                <path id="arc-q1" d="" fill="none" stroke="#0f2439" stroke-opacity="0.55" stroke-width="1.4"/>
-                <path id="arc-q2" d="" fill="none" stroke="#1b4f91" stroke-opacity="0.7" stroke-width="1.4"/>
+                <path id="arc-q1" d="" fill="none" stroke="rgba(34,211,238,0.75)" stroke-width="1.4"/>
+                <path id="arc-q2" d="" fill="none" stroke="rgba(251,146,60,0.85)" stroke-width="1.4"/>
 
                 <!-- Ghost correct pose (shown only when Wrong T12*T01 is active) -->
                 <g id="ghost-arm" opacity="0">
-                  <line id="ghost-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#64788c" stroke-width="2.4" stroke-dasharray="5 4"/>
-                  <line id="ghost-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#64788c" stroke-width="2.4" stroke-dasharray="5 4"/>
-                  <circle id="ghost-tip" cx="215" cy="45.4" r="4" fill="none" stroke="#64788c" stroke-width="1.8"/>
+                  <line id="ghost-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="5 4"/>
+                  <line id="ghost-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="5 4"/>
+                  <circle id="ghost-tip" cx="215" cy="45.4" r="4" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
                 </g>
 
                 <!-- Active arm -->
-                <line id="arm-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#0f2439" stroke-width="5.5" stroke-linecap="round"/>
-                <line id="arm-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#1b4f91" stroke-width="4.5" stroke-linecap="round"/>
-                <circle cx="180" cy="155" r="5" fill="#0f2439"/>
-                <circle id="arm-j2" cx="215" cy="94.4" r="4.5" fill="#ffffff" stroke="#0f2439" stroke-width="2.2"/>
-                <circle id="arm-tip" cx="215" cy="45.4" r="5" fill="#1b4f91" stroke="#ffffff" stroke-width="1.8"/>
+                <line id="arm-l1" x1="180" y1="155" x2="215" y2="94.4" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+                <line id="arm-l2" x1="215" y1="94.4" x2="215" y2="45.4" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="180" cy="155" r="5" fill="#070c17" stroke="#f8fafc" stroke-width="2"/>
+                <circle id="arm-j2" cx="215" cy="94.4" r="4.5" fill="#070c17" stroke="#22d3ee" stroke-width="2.2"/>
+                <circle id="arm-tip" cx="215" cy="45.4" r="5" fill="#34d399" stroke="#070c17" stroke-width="1.8"/>
 
                 <!-- Tip label -->
-                <text id="tip-label" x="225" y="42" font-size="10.5" font-weight="700" fill="#0f2439" font-family="Consolas, monospace" text-anchor="start">(5.00, 15.66)</text>
+                <text id="tip-label" x="225" y="42" font-size="10.5" font-weight="700" fill="#f8fafc" font-family="Consolas, monospace" text-anchor="start">(5.00, 15.66)</text>
               </svg>
             </div>
 
@@ -1248,10 +1430,22 @@
     </section>
   </main>
 
-  <footer>
-    <p>Educational project: Forward Kinematics of a Simple 2D Robot Arm</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>2D Robot Arm</strong>
+        <span>UPM CSC4702-2 Robotics System Development</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html">Interactive Lab</a>
+        <a href="reflection.html">Reflection</a>
+      </nav>
+    </div>
   </footer>
 
+  <script src="assets/site.js"></script>
   <script>
     (function () {
       var A1 = 10;

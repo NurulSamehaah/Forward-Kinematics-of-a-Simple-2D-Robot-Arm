@@ -1,436 +1,1098 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Robot Arm Learning | Forward Kinematics</title>
+  <meta name="description" content="Explore forward kinematics of a simple 2D two-link robot arm through cinematic scroll storytelling, three video lessons, and a live simulator.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    /* Chapter 1: Full-Bleed Pure Black Interactive Hero */
+    .hero-chapter {
+      min-height: calc(100dvh - var(--nav-h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 24px 44px;
+      text-align: center;
+      overflow-x: clip;
+    }
 
-    <title>Home | 2D Robotic Arm</title>
+    .hero-title {
+      margin: 0 auto;
+      max-width: 1080px;
+      font-family: var(--font-display);
+      font-size: clamp(2.75rem, 6.2vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      color: var(--ink-on-dark);
+      text-wrap: balance;
+    }
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    .hero-title .hero-dim {
+      color: var(--muted-on-dark);
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-            line-height: 1.6;
-        }
+    .hero-lead {
+      margin: 20px auto 0;
+      max-width: 540px;
+      font-size: clamp(1rem, 1.45vw, 1.18rem);
+      line-height: 1.48;
+      color: var(--muted-on-dark);
+    }
 
-        /* Navigation Bar */
-        nav {
-            background: #173b63;
-            padding: 18px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 28px;
+    }
 
-        nav h2 {
-            color: white;
-            font-size: 21px;
-        }
+    /* Borderless sculptural robot arm stage directly on #000000 */
+    .hero-sculpture {
+      width: min(880px, 100%);
+      margin: 28px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 22px;
-            flex-wrap: wrap;
-        }
+    .hero-sculpture svg {
+      display: block;
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      touch-action: none;
+      user-select: none;
+      cursor: crosshair;
+    }
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-        }
+    .hero-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
 
-        nav a:hover,
-        nav a.active {
-            color: #ffd166;
-        }
+    .h-ctrl {
+      min-height: 36px;
+      padding: 6px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: var(--muted-on-dark);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: background-color 200ms var(--ease-apple), border-color 200ms var(--ease-apple), color 200ms var(--ease-apple);
+    }
 
-        /* Page Header */
-        .page-header {
-            background: #dceafa;
-            padding: 55px 20px;
-        }
+    .h-ctrl:hover {
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #ffffff;
+    }
 
-        .page-header h1 {
-            color: #173b63;
-            font-size: 36px;
-            line-height: 1.25;
-            margin-bottom: 14px;
-            text-wrap: balance;
-        }
+    .h-ctrl[aria-pressed="true"] {
+      background: #f5f5f7;
+      border-color: #f5f5f7;
+      color: #000000;
+    }
 
-        .page-header p {
-            color: #52677e;
-            font-size: 16px;
-        }
+    .hero-telemetry {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      width: min(680px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 32px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted-on-dark);
+    }
 
-        .hero {
-            max-width: 1060px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-            gap: 40px;
-            align-items: center;
-        }
+    .hero-telemetry strong {
+      color: var(--ink-on-dark);
+      font-weight: 600;
+      margin-left: 6px;
+    }
 
-        .buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-top: 26px;
-        }
+    .hero-telemetry .lock-ok {
+      color: var(--arm-target);
+    }
 
-        .button {
-            display: inline-block;
-            padding: 11px 22px;
-            border: 2px solid #173b63;
-            border-radius: 8px;
-            background: #173b63;
-            color: white;
-            font-weight: bold;
-            text-decoration: none;
-        }
+    /* Chapter 2: Light Keynote Scrub Statement */
+    .keynote-chapter {
+      padding: 132px 0 124px;
+    }
 
-        .button.outline {
-            background: transparent;
-            color: #173b63;
-        }
+    .scrub-statement {
+      margin: 0 auto;
+      max-width: 920px;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.7vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--ink-on-light);
+      text-wrap: balance;
+    }
 
-        figure {
-            text-align: center;
-        }
+    .scrub-statement .word {
+      display: inline-block;
+      margin-right: 0.24em;
+      transition: opacity 200ms linear;
+    }
 
-        figure svg {
-            display: block;
-            width: 100%;
-            max-width: 340px;
-            height: auto;
-            margin: 0 auto;
-        }
+    .objectives-row {
+      margin-top: 84px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px;
+    }
 
-        figcaption {
-            color: #52677e;
-            font-size: 14px;
-            margin-top: 8px;
-        }
+    .obj-col {
+      padding-top: 24px;
+      border-top: 1px solid rgba(0, 0, 0, 0.16);
+    }
 
-        /* Content */
-        .container {
-            max-width: 1100px;
-            margin: 45px auto;
-            padding: 0 20px;
-        }
+    .obj-col h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-on-light);
+    }
 
-        .section-title {
-            text-align: center;
-            color: #173b63;
-            margin-bottom: 30px;
-            font-size: 27px;
-        }
+    .obj-col p {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.56;
+      color: var(--muted-on-light);
+      max-width: 34ch;
+    }
 
-        section {
-            margin-bottom: 45px;
-        }
+    /* Chapter 3: Dark Pinned Kinematic Scroll Story */
+    .story-chapter {
+      padding: 112px 0 128px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-        section:last-child {
-            margin-bottom: 0;
-        }
+    .story-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 64px;
+      align-items: start;
+    }
 
-        .video-card {
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
+    .story-pin-wrap {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+    }
 
-        .video-card h3 {
-            color: #173b63;
-            margin-bottom: 15px;
-            font-size: 22px;
-        }
+    .story-pin-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+    }
 
-        section > .video-card {
-            margin-bottom: 0;
-        }
+    .story-matrix-readout {
+      margin-top: 16px;
+      min-height: 76px;
+      width: min(420px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted-on-dark);
+      transition: opacity 320ms var(--ease-apple);
+    }
 
-        .video-card p + p {
-            margin-top: 12px;
-        }
+    .story-mat-line {
+      color: var(--ink-on-dark);
+      letter-spacing: 0.02em;
+    }
 
-        .video-card ul {
-            padding-left: 20px;
-        }
+    .story-mat-line span.b { color: var(--arm-l1); }
+    .story-mat-line span.o { color: var(--arm-l2); }
+    .story-mat-line span.g { color: var(--arm-target); }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 30px;
-        }
+    /* Mobile beat switcher (shown below 960px when unpinned) */
+    .mobile-beat-bar {
+      display: none;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-        .grid.two {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+    .beat-pill {
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: var(--muted-on-dark);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
 
-        .grid .video-card {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            margin-bottom: 0;
-        }
+    .beat-pill[aria-pressed="true"] {
+      background: var(--apple-blue);
+      border-color: var(--apple-blue);
+      color: #ffffff;
+    }
 
-        .grid .video-card p {
-            color: #52677e;
-            margin-bottom: 18px;
-        }
+    .story-beats {
+      display: flex;
+      flex-direction: column;
+    }
 
-        .card-link {
-            margin-top: auto;
-            color: #173b63;
-            font-weight: bold;
-        }
+    .story-beat {
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px 0;
+      opacity: 0.34;
+      transition: opacity 420ms var(--ease-apple);
+    }
 
-        .video-label {
-            display: inline-block;
-            background: #e5effb;
-            color: #173b63;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 12px;
-        }
+    .story-beat.is-active {
+      opacity: 1;
+    }
 
-        /* Keyboard focus */
-        .button:focus-visible,
-        .card-link:focus-visible {
-            outline: 3px solid #1f6fd1;
-            outline-offset: 3px;
-        }
+    .beat-audience {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--apple-blue-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
 
-        nav a:focus-visible {
-            outline: 3px solid #ffd166;
-            outline-offset: 3px;
-        }
+    .story-beat h2 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-on-dark);
+    }
 
-        /* Footer */
-        footer {
-            background: #173b63;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 50px;
-        }
+    .story-beat p {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.62;
+      color: var(--muted-on-dark);
+      max-width: 44ch;
+    }
 
-        /* Responsive */
-        @media (max-width: 800px) {
-            .hero,
-            .grid,
-            .grid.two {
-                grid-template-columns: minmax(0, 1fr);
-            }
+    .story-beat .beat-eq {
+      margin-top: 22px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--ink-on-dark);
+      padding-left: 16px;
+      border-left: 2px solid var(--apple-blue-dark);
+    }
 
-            .hero {
-                text-align: center;
-            }
+    /* Chapter 4: Light Expanding Horizontal Gallery Slices */
+    .slices-chapter {
+      padding: 120px 0 128px;
+    }
 
-            .buttons {
-                justify-content: center;
-            }
-        }
+    .slices-head {
+      margin-bottom: 48px;
+      max-width: 680px;
+    }
 
-        @media (max-width: 600px) {
-            nav {
-                flex-direction: column;
-            }
+    .slices-head h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-on-light);
+    }
 
-            nav ul {
-                justify-content: center;
-                gap: 14px;
-            }
+    .slices-head p {
+      margin: 0;
+      font-size: 1.06rem;
+      color: var(--muted-on-light);
+    }
 
-            .page-header h1 {
-                font-size: 28px;
-            }
+    .slices-row {
+      display: flex;
+      gap: 14px;
+      min-height: 440px;
+    }
 
-            .video-card {
-                padding: 15px;
-            }
-        }
-    </style>
+    .slice {
+      flex: 1 1 0;
+      position: relative;
+      border-radius: var(--radius-panel);
+      padding: 34px 30px;
+      background: var(--surface-light);
+      color: var(--ink-on-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: flex 620ms var(--ease-apple), background-color 420ms var(--ease-apple), color 420ms var(--ease-apple);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .slice.is-expanded {
+      flex: 2.5 1 0;
+      background: #000000;
+      color: var(--ink-on-dark);
+      box-shadow: 0 24px 56px -20px rgba(0, 0, 0, 0.35);
+    }
+
+    .slice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted-on-light);
+    }
+
+    .slice.is-expanded .slice-top {
+      color: var(--apple-blue-dark);
+    }
+
+    .slice-body {
+      margin: auto 0;
+      padding: 28px 0 20px;
+    }
+
+    .slice h3 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .slice-summary {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.56;
+      color: var(--muted-on-light);
+      max-width: 40ch;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 380ms var(--ease-apple), max-height 480ms var(--ease-apple);
+    }
+
+    .slice.is-expanded .slice-summary {
+      color: var(--muted-on-dark);
+      opacity: 1;
+      max-height: 220px;
+    }
+
+    .slice-formula {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--ink-on-dark);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 420ms var(--ease-apple) 80ms, max-height 480ms var(--ease-apple);
+    }
+
+    .slice.is-expanded .slice-formula {
+      opacity: 1;
+      max-height: 80px;
+    }
+
+    .slice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
+    }
+
+    .slice.is-expanded .slice-actions {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Chapter 5: Dark Closing Studio Split */
+    .closing-chapter {
+      padding: 120px 0 128px;
+    }
+
+    .closing-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 56px;
+    }
+
+    .closing-col {
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .closing-col h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-on-dark);
+    }
+
+    .closing-col p {
+      margin: 0;
+      color: var(--muted-on-dark);
+      max-width: 44ch;
+      font-size: 1.02rem;
+    }
+
+    .closing-col .pill-primary,
+    .closing-col .pill-outline-dark {
+      margin-top: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .objectives-row,
+      .story-grid,
+      .closing-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .story-pin-wrap {
+        position: static;
+        padding: 0;
+      }
+
+      .mobile-beat-bar {
+        display: flex;
+      }
+
+      .story-beat {
+        min-height: auto;
+        padding: 20px 0;
+        display: none;
+        opacity: 1;
+      }
+
+      .story-beat.is-active {
+        display: flex;
+      }
+
+      .slices-row {
+        flex-direction: column;
+        min-height: auto;
+      }
+
+      .slice,
+      .slice.is-expanded {
+        flex: none;
+      }
+
+      .slice-summary,
+      .slice-formula,
+      .slice-actions {
+        opacity: 1;
+        max-height: none;
+        transform: none;
+      }
+
+      .slice .slice-summary {
+        color: var(--muted-on-light);
+      }
+
+      .slice.is-expanded .slice-summary {
+        color: var(--muted-on-dark);
+      }
+
+      .slice:not(.is-expanded) .slice-formula {
+        color: var(--ink-on-light);
+      }
+
+      .keynote-chapter,
+      .story-chapter,
+      .slices-chapter,
+      .closing-chapter {
+        padding: 76px 0;
+      }
+    }
+  </style>
 </head>
-
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Navigation Bar -->
-    <nav>
-        <h2>2D Robotic Arm</h2>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+          <line x1="6" y1="22" x2="15" y2="12" stroke="#f5f5f7" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="15" y1="12" x2="23" y2="7" stroke="#2997ff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="6" cy="22" r="2.2" fill="#f5f5f7"/>
+          <circle cx="15" cy="12" r="2.2" fill="#000000" stroke="#f5f5f7" stroke-width="1.6"/>
+          <circle cx="23" cy="7" r="2.4" fill="#22c55e"/>
+        </svg>
+        <span>2D Robot Arm</span>
+      </a>
 
-        <ul>
-            <li><a href="index.html" class="active">Home</a></li>
-            <li><a href="video-gallery.html">Video Gallery</a></li>
-            <li><a href="interactive-learning.html">Interactive Learning</a></li>
-            <li><a href="reflection.html">Reflection</a></li>
-        </ul>
-    </nav>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
 
-    <!-- Hero -->
-    <header class="page-header">
-        <div class="hero">
-            <div>
-                <h1>Forward Kinematics of a Simple 2D Robot Arm</h1>
-                <p>How does a robot arm know where its hand is? Three videos and one simulation explain it, from junior school to university.</p>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html">Interactive Lab</a>
+        <a href="reflection.html">Reflection</a>
+      </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+  </header>
 
-                <div class="buttons">
-                    <a class="button" href="video-gallery.html">Watch the videos</a>
-                    <a class="button outline" href="interactive-learning.html">Try the simulation</a>
-                </div>
-            </div>
+  <main id="main-content">
+    <!-- Chapter 1: Full-Bleed Pure Black Interactive Hero -->
+    <section class="chapter-dark hero-chapter" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero-title">Forward Kinematics.<br><span class="hero-dim">Precision in Motion.</span></h1>
+      <p class="hero-lead">Three films and one live robot arm explain how joint angles place a hand in space, from junior school to university.</p>
+      <div class="hero-actions">
+        <a class="pill-primary" href="video-gallery.html">Watch the Videos</a>
+        <a class="pill-outline-dark" href="interactive-learning.html">Open Simulator</a>
+      </div>
 
-            <figure>
-                <!-- Drawn straight, then rotated into the reached pose. -->
-                <svg viewBox="0 0 340 260" width="340" height="260" role="img" aria-label="A two-link robot arm turning at the shoulder and elbow until its hand reaches a cup">
-                    <circle id="cup" cx="131" cy="83" r="14" fill="#2e9e4f"/>
-                    <circle cx="131" cy="83" r="9" fill="none" stroke="#a5dcb7" stroke-width="3"/>
+      <div class="hero-sculpture">
+        <svg id="hero-arm-svg" viewBox="0 0 840 340" width="840" height="340" role="img" aria-label="Full-bleed interactive two-link robot arm reaching a glowing green cup target">
+          <defs>
+            <radialGradient id="cup-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#22c55e" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
 
-                    <rect x="68" y="234" width="44" height="18" rx="5" fill="#9aa5b1"/>
+          <!-- Subtle sculptural workspace arcs (base at 420, 290, scale 14.5) -->
+          <circle cx="420" cy="290" r="246.5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1" stroke-dasharray="4 6"/>
+          <circle cx="420" cy="290" r="145" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <circle cx="420" cy="290" r="43.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3 5"/>
 
-                    <g id="upper" transform="rotate(-25 90 230)">
-                        <line x1="90" y1="230" x2="210" y2="230" stroke="#1f6fd1" stroke-width="16" stroke-linecap="round"/>
-                        <g id="fore" transform="rotate(-100 210 230)">
-                            <line x1="210" y1="230" x2="300" y2="230" stroke="#f28c28" stroke-width="16" stroke-linecap="round"/>
-                            <circle cx="210" cy="230" r="9" fill="#444444"/>
-                            <circle id="hand" cx="300" cy="230" r="5" fill="#444444"/>
-                        </g>
-                    </g>
+          <!-- Minimal axis datum -->
+          <line x1="120" y1="290" x2="720" y2="290" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+          <line x1="420" y1="322" x2="420" y2="24" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
 
-                    <circle cx="90" cy="230" r="9" fill="#444444"/>
-                </svg>
-                <figcaption>Two links, two joints, one cup to reach.</figcaption>
-            </figure>
+          <!-- Target aura & one-shot ripple -->
+          <circle id="hero-cup-aura" cx="492.5" cy="62.9" r="34" fill="url(#cup-aura)"/>
+          <circle id="hero-cup-ripple" class="cup-ripple-ring" cx="492.5" cy="62.9" r="12"/>
+
+          <!-- Base housing -->
+          <rect x="386" y="284" width="68" height="12" rx="6" fill="#1c1c1f" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+
+          <!-- Sleek machined links -->
+          <line id="hero-l1" x1="420" y1="290" x2="492.5" y2="164.4" stroke="#2997ff" stroke-width="12" stroke-linecap="round"/>
+          <line id="hero-l2" x1="492.5" y1="164.4" x2="492.5" y2="62.9" stroke="#ff6b2b" stroke-width="9.5" stroke-linecap="round"/>
+
+          <!-- Joints -->
+          <circle cx="420" cy="290" r="8" fill="#000000" stroke="#f5f5f7" stroke-width="2.4"/>
+          <circle id="hero-j2" cx="492.5" cy="164.4" r="6.5" fill="#000000" stroke="#f5f5f7" stroke-width="2.2"/>
+
+          <!-- Draggable Target Cup -->
+          <g id="hero-cup" transform="translate(492.5, 62.9)" style="cursor: grab;">
+            <circle r="11" fill="#22c55e" stroke="#000000" stroke-width="2.5"/>
+            <circle r="3.5" fill="#ffffff"/>
+          </g>
+
+          <circle id="hero-ee" cx="492.5" cy="62.9" r="4" fill="#ffffff"/>
+        </svg>
+
+        <div class="hero-controls" role="group" aria-label="Arm controls">
+          <button type="button" class="h-ctrl" id="mode-demo" aria-pressed="true">Auto Demo</button>
+          <button type="button" class="h-ctrl" id="mode-drag" aria-pressed="false">Drag Cup</button>
+          <button type="button" class="h-ctrl" data-q1="60" data-q2="30">60&deg;, 30&deg;</button>
+          <button type="button" class="h-ctrl" data-q1="30" data-q2="45">30&deg;, 45&deg;</button>
+          <button type="button" class="h-ctrl" data-q1="124" data-q2="-46">Reach Left</button>
         </div>
-    </header>
 
-    <main class="container">
+        <div class="hero-telemetry tabular">
+          <span>q<sub>1</sub><strong id="hero-q1">60&deg;</strong></span>
+          <span>q<sub>2</sub><strong id="hero-q2">30&deg;</strong></span>
+          <span>HAND<strong id="hero-xy">(5.00, 15.66)</strong></span>
+          <span>STATUS<strong id="hero-status" class="lock-ok">TARGET REACHED</strong></span>
+        </div>
+      </div>
+    </section>
 
-        <section>
-            <h2 class="section-title">About this project</h2>
+    <!-- Chapter 2: Light Keynote Scrub Statement -->
+    <section class="chapter-light keynote-chapter" aria-labelledby="keynote-text">
+      <div class="container-reading">
+        <p id="keynote-text" class="scrub-statement">Forward kinematics answers one timeless question: if you know how long each link is and how far each joint turns, where does the robot hand land?</p>
 
-            <div class="video-card">
-                <p>This website is our group project for CSC4702 Robotics System Development at Universiti Putra Malaysia. The theme is Community Engagement through Robotics Education.</p>
-                <p>We chose one topic, forward kinematics of a two-link robot arm, and explain it to three audiences. Forward kinematics answers one question: if we know how long each link is and how far each joint has turned, where is the hand?</p>
-                <p>All three videos follow one storyline, "How a robot arm reaches a cup", with the same arm.</p>
+        <div class="objectives-row">
+          <div class="obj-col">
+            <h3>Three audiences, one concept</h3>
+            <p>Built for UPM CSC4702, moving seamlessly from junior school intuition to university-level matrix algebra.</p>
+          </div>
+          <div class="obj-col">
+            <h3>One shared arm story</h3>
+            <p>Every lesson uses the exact same two-link arm geometry (a<sub>1</sub> = 10, a<sub>2</sub> = 7) so ideas connect immediately.</p>
+          </div>
+          <div class="obj-col">
+            <h3>Built to touch and test</h3>
+            <p>Drag targets, inspect dashed triangles, and toggle coding mistakes inside a live browser simulator.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Dark Pinned Kinematic Scroll Story -->
+    <section class="chapter-dark story-chapter" id="scroll-story" aria-label="How the same arm scales across three levels">
+      <div class="container-wide">
+        <div class="mobile-beat-bar" role="group" aria-label="Choose story stage">
+          <button type="button" class="beat-pill" data-beat="0" aria-pressed="true">Junior</button>
+          <button type="button" class="beat-pill" data-beat="1" aria-pressed="false">High School</button>
+          <button type="button" class="beat-pill" data-beat="2" aria-pressed="false">Undergraduate</button>
+        </div>
+
+        <div class="story-grid">
+          <div class="story-pin-wrap" id="story-pin">
+            <svg id="story-arm-svg" viewBox="0 0 460 360" width="460" height="360" role="img" aria-label="Animated two-link arm demonstrating visual, trigonometric, and matrix stages">
+              <circle cx="230" cy="270" r="170" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1" stroke-dasharray="4 6"/>
+              <line x1="40" y1="270" x2="420" y2="270" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+              <line x1="230" y1="320" x2="230" y2="30" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+              <!-- Trig projection overlay (Beat 2) -->
+              <g id="story-trig" opacity="0">
+                <line id="st-1x" stroke="#2997ff" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <line id="st-1y" stroke="#2997ff" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <line id="st-2x" stroke="#ff6b2b" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <line id="st-2y" stroke="#ff6b2b" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <text id="st-lbl1" font-size="11" fill="#2997ff" font-family="JetBrains Mono, monospace"></text>
+                <text id="st-lbl2" font-size="11" fill="#ff6b2b" font-family="JetBrains Mono, monospace"></text>
+              </g>
+
+              <line id="st-l1" x1="230" y1="270" x2="320" y2="227" stroke="#2997ff" stroke-width="12" stroke-linecap="round"/>
+              <line id="st-l2" x1="320" y1="227" x2="280" y2="170" stroke="#ff6b2b" stroke-width="9.5" stroke-linecap="round"/>
+              <circle cx="230" cy="270" r="7.5" fill="#000000" stroke="#f5f5f7" stroke-width="2.2"/>
+              <circle id="st-j2" cx="320" cy="227" r="6" fill="#000000" stroke="#f5f5f7" stroke-width="2"/>
+              <circle id="st-ee" cx="280" cy="170" r="8" fill="#22c55e" stroke="#000000" stroke-width="2"/>
+              <text id="st-tip-lbl" font-size="12" fill="#f5f5f7" font-weight="600" font-family="JetBrains Mono, monospace"></text>
+            </svg>
+
+            <div class="story-matrix-readout tabular" id="story-mat-box" style="opacity:0;">
+              <div class="story-mat-line"><span class="b">T01</span> &middot; <span class="o">T12</span> = <span class="g">T02</span></div>
+              <div id="story-mat-vals">col 3 &rarr; (5.0000, 15.6603) &middot; sum 90&deg;</div>
             </div>
-        </section>
+          </div>
 
-        <section>
-            <h2 class="section-title">Our objectives</h2>
+          <div class="story-beats">
+            <article class="story-beat is-active" data-beat="0">
+              <div class="beat-audience">Junior School &middot; Ages 13 to 15</div>
+              <h2>Start with movement, not equations.</h2>
+              <p>Two rigid links and two turning joints. Move the shoulder, bend the elbow, and watch how the robot hand glides toward the cup.</p>
+              <div class="beat-eq">Shoulder + Elbow = Hand Position</div>
+            </article>
 
-            <div class="video-card">
-                <ul>
-                    <li>Explain forward kinematics at three levels of difficulty.</li>
-                    <li>Keep the same arm and cup example in all three videos, so they tell one story.</li>
-                    <li>Give viewers a simulation with sliders that they can try.</li>
-                </ul>
+            <article class="story-beat" data-beat="1">
+              <div class="beat-audience">High School &middot; Trigonometry</div>
+              <h2>Measure reach with right triangles.</h2>
+              <p>Every link splits cleanly into horizontal cosine and vertical sine legs. Add Link 1 and Link 2 together to predict the exact (x, y) tip coordinates.</p>
+              <div class="beat-eq">x = a1 cos(q1) + a2 cos(q1 + q2)</div>
+            </article>
+
+            <article class="story-beat" data-beat="2">
+              <div class="beat-audience">Undergraduate &middot; Transformation Matrices</div>
+              <h2>One matrix rule scales to any robot.</h2>
+              <p>Pack rotation and translation into 3&times;3 homogeneous matrices. Multiply T01 by T12 to lock onto (5.00, 15.66) and scale smoothly to six-axis industrial arms.</p>
+              <div class="beat-eq">T0n = T01 &middot; T12 &middot; ... &middot; Tn-1,n</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Light Expanding Horizontal Gallery Slices -->
+    <section class="chapter-light slices-chapter" aria-labelledby="slices-title">
+      <div class="container-wide">
+        <div class="slices-head">
+          <h2 id="slices-title">Three lessons. Pick your depth.</h2>
+          <p>Hover or tap any panel to preview its focus, duration, and direct links.</p>
+        </div>
+
+        <div class="slices-row" id="slices-row">
+          <article class="slice" data-slice="0" tabindex="0">
+            <div class="slice-top">
+              <span>Junior School</span>
+              <span>3:56</span>
             </div>
-        </section>
-
-        <section>
-            <h2 class="section-title">Three levels, one story</h2>
-
-            <div class="grid">
-                <div class="video-card">
-                    <span class="video-label">Video 1 | Junior School</span>
-                    <p>For students aged 13 to 15. A simple animated arm shows what links and joints are and how the arm reaches the cup. No maths.</p>
-                    <a class="card-link" href="video-gallery.html">Watch in the gallery</a>
-                </div>
-
-                <div class="video-card">
-                    <span class="video-label">Video 2 | High School</span>
-                    <p>Link lengths, joint angles and basic trigonometry give the position of the hand.</p>
-                    <a class="card-link" href="video-gallery.html">Watch in the gallery</a>
-                </div>
-
-                <div class="video-card">
-                    <span class="video-label">Video 3 | Undergraduate</span>
-                    <p>Transformation matrices do the same job and extend to arms with more links.</p>
-                    <a class="card-link" href="video-gallery.html">Watch in the gallery</a>
-                </div>
+            <div class="slice-body">
+              <h3>Let's Explore a Robot Arm</h3>
+              <p class="slice-summary">Physical intuition for links, joints, and angles with a simple animated arm reaching a cup. Zero equations required.</p>
+              <div class="slice-formula">No formulas &middot; Ages 13 to 15</div>
             </div>
-        </section>
-
-        <section>
-            <h2 class="section-title">More to explore</h2>
-
-            <div class="grid two">
-                <div class="video-card">
-                    <h3>Interactive Learning</h3>
-                    <p>Move the sliders, change the joint angles and watch where the hand goes.</p>
-                    <a class="card-link" href="interactive-learning.html">Open Interactive Learning</a>
-                </div>
-
-                <div class="video-card">
-                    <h3>Reflection and Acknowledgment</h3>
-                    <p>What we learned, a glossary in English and Malay, our team and our references.</p>
-                    <a class="card-link" href="reflection.html">Open Reflection</a>
-                </div>
+            <div class="slice-actions">
+              <a class="pill-primary" href="video-gallery.html#video-1">Watch Video 1</a>
+              <a class="pill-outline-dark" href="interactive-learning.html?level=junior">Visual Mode</a>
             </div>
-        </section>
+          </article>
 
-    </main>
+          <article class="slice" data-slice="1" tabindex="0">
+            <div class="slice-top">
+              <span>High School</span>
+              <span>Pending MP4</span>
+            </div>
+            <div class="slice-body">
+              <h3>Angles &amp; Trigonometry</h3>
+              <p class="slice-summary">Links, coordinate axes, and right-triangle cosine and sine projections calculating the exact (x, y) position of the hand.</p>
+              <div class="slice-formula">x = a1 cos(q1) + a2 cos(q1 + q2)</div>
+            </div>
+            <div class="slice-actions">
+              <a class="pill-primary" href="video-gallery.html#video-2">View Status</a>
+              <a class="pill-outline-dark" href="interactive-learning.html?level=highschool">Trig Lab</a>
+            </div>
+          </article>
 
-    <!-- Footer -->
-    <footer>
-        <p>Forward Kinematics of a Simple 2D Robot Arm</p>
-        <p>Robotics Education Project</p>
-    </footer>
+          <article class="slice is-expanded" data-slice="2" tabindex="0">
+            <div class="slice-top">
+              <span>Undergraduate</span>
+              <span>4:20</span>
+            </div>
+            <div class="slice-body">
+              <h3>Transformation Matrices</h3>
+              <p class="slice-summary">Derives 3&times;3 homogeneous matrices, worked examples (60&deg;, 30&deg;) and (30&deg;, 45&deg;), two coding mistakes, and live EN/BM captions.</p>
+              <div class="slice-formula">T02 = T01(a1, q1) &middot; T12(a2, q2)</div>
+            </div>
+            <div class="slice-actions">
+              <a class="pill-primary" href="video-gallery.html#video-3">Watch Video 3</a>
+              <a class="pill-outline-dark" href="interactive-learning.html?level=undergrad">Matrix Lab</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <script>
-        // 9 second loop: hold straight, turn shoulder, turn elbow, hold, return.
-        (function () {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                return;
+    <!-- Chapter 5: Dark Closing Studio Split -->
+    <section class="chapter-dark closing-chapter" aria-label="Explore simulator and reflection">
+      <div class="container-wide closing-split">
+        <div class="closing-col">
+          <h2>Interactive Lab</h2>
+          <p>Drag the target cup, sweep motion curves, inspect dashed right triangles, and compare T<sub>01</sub>&middot;T<sub>12</sub> against classic coding mistakes.</p>
+          <a class="pill-primary" href="interactive-learning.html">Open Simulator</a>
+        </div>
+        <div class="closing-col">
+          <h2>Reflection &amp; Glossary</h2>
+          <p>Read our team's notes on teaching robotics across three levels, search 9 English and Bahasa Melayu terms, and verify calculations offline.</p>
+          <a class="pill-outline-dark" href="reflection.html">Read Reflection</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>2D Robot Arm</strong>
+        <span>UPM CSC4702-2 Robotics System Development</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="video-gallery.html">Video Gallery</a>
+        <a href="interactive-learning.html">Interactive Lab</a>
+        <a href="reflection.html">Reflection</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      var FK = window.FKMath;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // 1. Borderless Hero Interactive 2D Robot Arm
+      var A1 = 10, A2 = 7, OX = 420, OY = 290, SCALE = 14.5;
+      var svg = document.getElementById("hero-arm-svg");
+      var l1El = document.getElementById("hero-l1");
+      var l2El = document.getElementById("hero-l2");
+      var j2El = document.getElementById("hero-j2");
+      var eeEl = document.getElementById("hero-ee");
+      var cupEl = document.getElementById("hero-cup");
+      var cupAura = document.getElementById("hero-cup-aura");
+      var cupRipple = document.getElementById("hero-cup-ripple");
+      var q1Out = document.getElementById("hero-q1");
+      var q2Out = document.getElementById("hero-q2");
+      var xyOut = document.getElementById("hero-xy");
+      var statusOut = document.getElementById("hero-status");
+      var modeDemo = document.getElementById("mode-demo");
+      var modeDrag = document.getElementById("mode-drag");
+
+      var curQ1 = 60, curQ2 = 30, targetQ1 = 60, targetQ2 = 30;
+      var cupX = 5.0, cupY = 15.6603;
+      var autoDemo = true, dragging = false, wasReached = true;
+      var WAYPOINTS = [
+        { q1: 60, q2: 30 },
+        { q1: 30, q2: 45 },
+        { q1: 122, q2: -46 },
+        { q1: 24, q2: 88 },
+        { q1: 146, q2: -62 }
+      ];
+      var wpIdx = 0, lastSwitch = performance.now();
+
+      function toPx(x, y) { return { x: OX + x * SCALE, y: OY - y * SCALE }; }
+
+      function renderHeroArm() {
+        var r = FK.solveFK(A1, A2, curQ1, curQ2);
+        var j2p = toPx(r.j2x, r.j2y);
+        var eep = toPx(r.eex, r.eey);
+        var cupp = toPx(cupX, cupY);
+        l1El.setAttribute("x2", j2p.x.toFixed(1)); l1El.setAttribute("y2", j2p.y.toFixed(1));
+        l2El.setAttribute("x1", j2p.x.toFixed(1)); l2El.setAttribute("y1", j2p.y.toFixed(1));
+        l2El.setAttribute("x2", eep.x.toFixed(1)); l2El.setAttribute("y2", eep.y.toFixed(1));
+        j2El.setAttribute("cx", j2p.x.toFixed(1)); j2El.setAttribute("cy", j2p.y.toFixed(1));
+        eeEl.setAttribute("cx", eep.x.toFixed(1)); eeEl.setAttribute("cy", eep.y.toFixed(1));
+        cupEl.setAttribute("transform", "translate(" + cupp.x.toFixed(1) + ", " + cupp.y.toFixed(1) + ")");
+        cupAura.setAttribute("cx", cupp.x.toFixed(1)); cupAura.setAttribute("cy", cupp.y.toFixed(1));
+        cupRipple.setAttribute("cx", cupp.x.toFixed(1)); cupRipple.setAttribute("cy", cupp.y.toFixed(1));
+        q1Out.textContent = Math.round(curQ1) + "\u00B0";
+        q2Out.textContent = Math.round(curQ2) + "\u00B0";
+        xyOut.textContent = "(" + FK.fmt(r.eex, 2) + ", " + FK.fmt(r.eey, 2) + ")";
+        var dist = Math.hypot(r.eex - cupX, r.eey - cupY);
+        var locked = dist < 0.65;
+        if (locked) {
+          statusOut.textContent = "TARGET REACHED";
+          statusOut.className = "lock-ok";
+          if (!wasReached && !reduceMotion) FK.triggerAnimate(cupRipple, "is-firing");
+        } else {
+          statusOut.textContent = "TRACKING " + FK.fmt(dist, 1) + " u";
+          statusOut.className = "";
+        }
+        wasReached = locked;
+      }
+
+      function setMode(demo) {
+        autoDemo = demo;
+        modeDemo.setAttribute("aria-pressed", demo ? "true" : "false");
+        modeDrag.setAttribute("aria-pressed", demo ? "false" : "true");
+        if (demo) lastSwitch = performance.now();
+      }
+      modeDemo.addEventListener("click", function () { setMode(true); });
+      modeDrag.addEventListener("click", function () { setMode(false); });
+
+      document.querySelectorAll(".h-ctrl[data-q1]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setMode(false);
+          targetQ1 = Number(btn.dataset.q1);
+          targetQ2 = Number(btn.dataset.q2);
+          var g = FK.solveFK(A1, A2, targetQ1, targetQ2);
+          cupX = g.eex; cupY = g.eey;
+          if (reduceMotion) { curQ1 = targetQ1; curQ2 = targetQ2; renderHeroArm(); }
+        });
+      });
+
+      function steerFromPointer(clientX, clientY) {
+        var rect = svg.getBoundingClientRect();
+        var sx = (clientX - rect.left) * (840 / rect.width);
+        var sy = (clientY - rect.top) * (340 / rect.height);
+        var ik = FK.solveIK(A1, A2, (sx - OX) / SCALE, (OY - sy) / SCALE, false);
+        cupX = ik.targetX; cupY = ik.targetY;
+        targetQ1 = ik.q1; targetQ2 = ik.q2;
+        if (reduceMotion) { curQ1 = targetQ1; curQ2 = targetQ2; renderHeroArm(); }
+      }
+
+      svg.addEventListener("pointerdown", function (e) {
+        dragging = true; setMode(false); cupEl.style.cursor = "grabbing";
+        svg.setPointerCapture(e.pointerId); steerFromPointer(e.clientX, e.clientY);
+      });
+      svg.addEventListener("pointermove", function (e) { if (dragging) steerFromPointer(e.clientX, e.clientY); });
+      svg.addEventListener("pointerup", function () { dragging = false; cupEl.style.cursor = "grab"; });
+      svg.addEventListener("pointercancel", function () { dragging = false; cupEl.style.cursor = "grab"; });
+
+      function heroLoop(now) {
+        if (autoDemo && !reduceMotion && now - lastSwitch > 2800) {
+          wpIdx = (wpIdx + 1) % WAYPOINTS.length;
+          var wp = WAYPOINTS[wpIdx];
+          targetQ1 = wp.q1; targetQ2 = wp.q2;
+          var g = FK.solveFK(A1, A2, wp.q1, wp.q2);
+          cupX = g.eex; cupY = g.eey;
+          lastSwitch = now;
+        }
+        curQ1 += FK.normalizeDeg(targetQ1 - curQ1) * (reduceMotion ? 1 : 0.1);
+        curQ2 += FK.normalizeDeg(targetQ2 - curQ2) * (reduceMotion ? 1 : 0.1);
+        renderHeroArm();
+        if (!reduceMotion) requestAnimationFrame(heroLoop);
+      }
+      renderHeroArm();
+      if (!reduceMotion) requestAnimationFrame(heroLoop);
+
+      // 2. Pinned Kinematic Scroll Story Arm
+      var stL1 = document.getElementById("st-l1");
+      var stL2 = document.getElementById("st-l2");
+      var stJ2 = document.getElementById("st-j2");
+      var stEE = document.getElementById("st-ee");
+      var stTipLbl = document.getElementById("st-tip-lbl");
+      var stTrig = document.getElementById("story-trig");
+      var stMatBox = document.getElementById("story-mat-box");
+      var st1x = document.getElementById("st-1x"), st1y = document.getElementById("st-1y");
+      var st2x = document.getElementById("st-2x"), st2y = document.getElementById("st-2y");
+      var stLbl1 = document.getElementById("st-lbl1"), stLbl2 = document.getElementById("st-lbl2");
+      var beats = Array.prototype.slice.call(document.querySelectorAll(".story-beat"));
+      var beatPills = Array.prototype.slice.call(document.querySelectorAll(".beat-pill"));
+
+      var BEAT_POSES = [
+        { q1: 25, q2: 96, trig: 0, mat: 0 },
+        { q1: 45, q2: 35, trig: 1, mat: 0 },
+        { q1: 60, q2: 30, trig: 0, mat: 1 }
+      ];
+      var sCurQ1 = 25, sCurQ2 = 96, sTgtQ1 = 25, sTgtQ2 = 96;
+      var activeBeat = 0;
+
+      function renderStoryArm() {
+        var sox = 230, soy = 270, ss = 12.2;
+        var fk = FK.solveFK(10, 7, sCurQ1, sCurQ2);
+        var j2x = sox + fk.j2x * ss, j2y = soy - fk.j2y * ss;
+        var eex = sox + fk.eex * ss, eey = soy - fk.eey * ss;
+        stL1.setAttribute("x2", j2x.toFixed(1)); stL1.setAttribute("y2", j2y.toFixed(1));
+        stL2.setAttribute("x1", j2x.toFixed(1)); stL2.setAttribute("y1", j2y.toFixed(1));
+        stL2.setAttribute("x2", eex.toFixed(1)); stL2.setAttribute("y2", eey.toFixed(1));
+        stJ2.setAttribute("cx", j2x.toFixed(1)); stJ2.setAttribute("cy", j2y.toFixed(1));
+        stEE.setAttribute("cx", eex.toFixed(1)); stEE.setAttribute("cy", eey.toFixed(1));
+        stTipLbl.setAttribute("x", (eex + 14).toFixed(1)); stTipLbl.setAttribute("y", (eey - 12).toFixed(1));
+        stTipLbl.textContent = activeBeat === 0 ? "Cup" : "(" + FK.fmt(fk.eex, 2) + ", " + FK.fmt(fk.eey, 2) + ")";
+        st1x.setAttribute("x1", sox); st1x.setAttribute("y1", soy); st1x.setAttribute("x2", j2x.toFixed(1)); st1x.setAttribute("y2", soy);
+        st1y.setAttribute("x1", j2x.toFixed(1)); st1y.setAttribute("y1", soy); st1y.setAttribute("x2", j2x.toFixed(1)); st1y.setAttribute("y2", j2y.toFixed(1));
+        st2x.setAttribute("x1", j2x.toFixed(1)); st2x.setAttribute("y1", j2y.toFixed(1)); st2x.setAttribute("x2", eex.toFixed(1)); st2x.setAttribute("y2", j2y.toFixed(1));
+        st2y.setAttribute("x1", eex.toFixed(1)); st2y.setAttribute("y1", j2y.toFixed(1)); st2y.setAttribute("x2", eex.toFixed(1)); st2y.setAttribute("y2", eey.toFixed(1));
+        stLbl1.setAttribute("x", ((sox + j2x) / 2).toFixed(1)); stLbl1.setAttribute("y", (soy + 16).toFixed(1)); stLbl1.textContent = "a1 cos q1";
+        stLbl2.setAttribute("x", (eex + 8).toFixed(1)); stLbl2.setAttribute("y", ((j2y + eey) / 2).toFixed(1)); stLbl2.textContent = "a2 sin(q1+q2)";
+      }
+
+      function setStoryBeat(idx) {
+        if (idx === activeBeat && sTgtQ1 === BEAT_POSES[idx].q1) return;
+        activeBeat = idx;
+        var p = BEAT_POSES[idx];
+        sTgtQ1 = p.q1; sTgtQ2 = p.q2;
+        stTrig.setAttribute("opacity", String(p.trig));
+        stMatBox.style.opacity = String(p.mat);
+        beats.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+        beatPills.forEach(function (b, i) { b.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+        if (reduceMotion) { sCurQ1 = sTgtQ1; sCurQ2 = sTgtQ2; renderStoryArm(); }
+      }
+
+      beatPills.forEach(function (pill) {
+        pill.addEventListener("click", function () { setStoryBeat(Number(pill.dataset.beat)); });
+      });
+
+      function storyLoop() {
+        var d1 = FK.normalizeDeg(sTgtQ1 - sCurQ1), d2 = FK.normalizeDeg(sTgtQ2 - sCurQ2);
+        if (Math.abs(d1) > 0.05 || Math.abs(d2) > 0.05) {
+          sCurQ1 += d1 * 0.1; sCurQ2 += d2 * 0.1;
+          renderStoryArm();
+        }
+        if (!reduceMotion) requestAnimationFrame(storyLoop);
+      }
+      renderStoryArm();
+      if (!reduceMotion) requestAnimationFrame(storyLoop);
+
+      // 3. Expanding Horizontal Gallery Slices
+      var slices = Array.prototype.slice.call(document.querySelectorAll(".slice"));
+      function expandSlice(target) {
+        slices.forEach(function (s) { s.classList.toggle("is-expanded", s === target); });
+      }
+      slices.forEach(function (s) {
+        s.addEventListener("mouseenter", function () { expandSlice(s); });
+        s.addEventListener("click", function () { expandSlice(s); });
+        s.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); expandSlice(s); }
+        });
+      });
+
+      // 4. GSAP ScrollTrigger Keynote Scrub & Beat Activation (progressive enhancement)
+      window.addEventListener("load", function () {
+        if (reduceMotion || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") return;
+        var gsap = window.gsap;
+        gsap.registerPlugin(window.ScrollTrigger);
+
+        // Split keynote statement into words for scrubbing opacity reveal
+        var keynote = document.getElementById("keynote-text");
+        if (keynote) {
+          var words = keynote.textContent.trim().split(/\s+/);
+          keynote.innerHTML = words.map(function (w) {
+            return '<span class="word" style="opacity:0.18;">' + w + '</span>';
+          }).join(" ");
+          gsap.to(keynote.querySelectorAll(".word"), {
+            opacity: 1,
+            stagger: 0.06,
+            ease: "none",
+            scrollTrigger: {
+              trigger: keynote,
+              start: "top 78%",
+              end: "bottom 42%",
+              scrub: 0.5
             }
+          });
+        }
 
-            var upper = document.getElementById('upper');
-            var fore = document.getElementById('fore');
-            var start = null;
+        // Desktop ScrollTrigger beats drive pinned arm poses
+        var mm = gsap.matchMedia();
+        mm.add("(min-width: 961px)", function () {
+          beats.forEach(function (beat, idx) {
+            window.ScrollTrigger.create({
+              trigger: beat,
+              start: "top 60%",
+              end: "bottom 40%",
+              onEnter: function () { setStoryBeat(idx); },
+              onEnterBack: function () { setStoryBeat(idx); }
+            });
+          });
+        });
 
-            function ease(x) {
-                x = Math.min(Math.max(x, 0), 1);
-                return x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x);
-            }
-
-            function turn(degrees, cx) {
-                return 'rotate(' + (-Math.round(degrees * 100) / 100) + ' ' + cx + ' 230)';
-            }
-
-            function frame(now) {
-                if (start === null) {
-                    start = now;
-                }
-
-                var t = ((now - start) / 1000) % 9;
-                var back = 1 - ease((t - 7.5) / 1.5);
-
-                upper.setAttribute('transform', turn(25 * ease((t - 1) / 2) * back, 90));
-                fore.setAttribute('transform', turn(100 * ease((t - 3) / 2.5) * back, 210));
-                requestAnimationFrame(frame);
-            }
-
-            requestAnimationFrame(frame);
-        })();
-    </script>
-
+        // Subtle entrance on hero title + sculpture
+        gsap.from(".hero-title, .hero-lead, .hero-actions, .hero-sculpture", {
+          y: 26,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "transform,opacity"
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
