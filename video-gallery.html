@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,10 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Video Gallery | 2D Robot Arm Learning</title>
   <meta name="description" content="Watch all three educational forward kinematics videos from junior school to undergraduate homogeneous transformation matrices.">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="assets/site.css">
+
   <style>
     .cinema-chapter {
       padding: 56px 0 88px;
@@ -62,6 +66,7 @@
       font-weight: 600;
       white-space: nowrap;
       transition: background-color 200ms var(--ease-apple), color 200ms var(--ease-apple);
+      cursor: pointer;
     }
 
     .aud-btn:hover {
@@ -73,7 +78,6 @@
       color: #ffffff;
     }
 
-    /* Cinema Theater Frame */
     .theater {
       display: grid;
       grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
@@ -143,7 +147,6 @@
       margin-top: 8px;
     }
 
-    /* Dark Chapter Sidebar with sleek scrollbar */
     .theater-side {
       padding: 26px 24px 22px;
       border-left: 1px solid var(--hairline-dark);
@@ -232,6 +235,7 @@
       font-size: 0.86rem;
       font-weight: 500;
       transition: background-color 180ms var(--ease-apple), color 180ms var(--ease-apple);
+      cursor: pointer;
     }
 
     .chapter-btn:hover {
@@ -273,7 +277,6 @@
       padding: 8px 14px;
     }
 
-    /* Light Lesson Index Chapter */
     .index-chapter {
       padding: 88px 0 104px;
     }
@@ -321,8 +324,9 @@
       color: var(--muted-on-light);
     }
 
-    .tile-meta .ready { color: var(--arm-target-light); }
-    .tile-meta .pend { color: var(--arm-l2-light); }
+    .tile-meta .ready {
+      color: var(--arm-target-light);
+    }
 
     .lesson-tile h3 {
       margin: 0;
@@ -342,16 +346,19 @@
     .lesson-tile button {
       margin-top: 8px;
       width: 100%;
+      cursor: pointer;
     }
 
     @media (max-width: 980px) {
       .theater {
         grid-template-columns: minmax(0, 1fr);
       }
+
       .theater-side {
         border-left: 0;
         border-top: 1px solid var(--hairline-dark);
       }
+
       .lesson-row {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -364,6 +371,7 @@
         grid-template-columns: minmax(0, 1fr);
         border-radius: 18px;
       }
+
       .pending-box {
         padding: 26px;
         aspect-ratio: auto;
@@ -372,11 +380,14 @@
     }
   </style>
 </head>
+
 <body>
+
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
     <div class="header-inner">
+
       <a class="brand-link" href="index.html">
         <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
           <line x1="6" y1="22" x2="15" y2="12" stroke="#f5f5f7" stroke-width="2.6" stroke-linecap="round"/>
@@ -399,116 +410,203 @@
         <a href="interactive-learning.html">Interactive Lab</a>
         <a href="reflection.html">Reflection</a>
       </nav>
+
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main-content">
+
     <section class="chapter-dark cinema-chapter" aria-labelledby="gallery-title">
+
       <div class="container-wide">
+
         <div class="cinema-head">
+
           <div>
             <h1 id="gallery-title">Three Lessons. One Arm.</h1>
             <p>Select an audience below to stream, jump straight to a chapter, or download the MP4.</p>
           </div>
+
           <div class="aud-switch" role="tablist" aria-label="Select video lesson">
-            <button type="button" class="aud-btn" role="tab" id="vtab-video-1" data-video="video-1" aria-selected="false">Video 1: Junior</button>
-            <button type="button" class="aud-btn" role="tab" id="vtab-video-2" data-video="video-2" aria-selected="false">Video 2: High School</button>
-            <button type="button" class="aud-btn" role="tab" id="vtab-video-3" data-video="video-3" aria-selected="true">Video 3: Undergrad</button>
+
+            <button type="button" class="aud-btn" role="tab" id="vtab-video-1" data-video="video-1" aria-selected="false">
+              Video 1: Junior
+            </button>
+
+            <button type="button" class="aud-btn" role="tab" id="vtab-video-2" data-video="video-2" aria-selected="false">
+              Video 2: High School
+            </button>
+
+            <button type="button" class="aud-btn" role="tab" id="vtab-video-3" data-video="video-3" aria-selected="true">
+              Video 3: Undergrad
+            </button>
+
           </div>
         </div>
 
         <div class="theater">
+
           <div class="theater-screen">
+
             <video id="active-video" controls preload="metadata" playsinline>
               <source id="active-source" src="videos/video3-undergraduate.mp4" type="video/mp4">
               Your browser does not support HTML video.
             </video>
 
             <div class="pending-box" id="pending-panel" role="status" aria-live="polite">
-              <span class="pending-label">Awaiting Final MP4</span>
-              <h3>Video 2: High School Trigonometry</h3>
-              <p>The High School lesson (videos/video2-high-school.mp4) has not been uploaded to GitHub yet. Once merged, it will stream here automatically.</p>
+              <span class="pending-label">Video Unavailable</span>
+              <h3>Unable to Play Video</h3>
+              <p>Please check that the MP4 file exists in the videos folder and that its filename matches the source in the HTML code.</p>
+
               <div class="pending-actions">
-                <a class="pill-primary" href="interactive-learning.html?level=highschool">Practice Trig in Lab</a>
-                <button type="button" class="pill-outline-dark" id="switch-to-v3">Watch Video 3</button>
+                <a class="pill-primary" href="interactive-learning.html">Open Interactive Lab</a>
+                <button type="button" class="pill-outline-dark" id="switch-to-v3">
+                  Watch Video 3
+                </button>
               </div>
             </div>
+
           </div>
 
           <aside class="theater-side" aria-label="Lesson details and chapters">
+
             <div class="side-meta tabular">
               <span id="side-badge">Video 3 | Undergraduate</span>
               <span id="side-duration">4:20</span>
             </div>
-            <h2 class="side-title" id="side-title">Forward Kinematics Using Homogeneous Transformation Matrices</h2>
-            <p class="side-desc" id="side-desc">3x3 matrices (T01 * T12 = T02), worked examples (60 deg, 30 deg) and (30 deg, 45 deg), two coding mistakes, live simulator check, and bilingual EN/BM captions. Presented by Dhafa Alif and Rifli Faizullah.</p>
+
+            <h2 class="side-title" id="side-title">
+              Forward Kinematics Using Homogeneous Transformation Matrices
+            </h2>
+
+            <p class="side-desc" id="side-desc">
+              3x3 matrices, worked examples, coding mistakes, live simulator check, and bilingual EN/BM captions.
+            </p>
 
             <h3 class="chap-head" id="chapter-heading">Jump to Chapter</h3>
+
             <div class="prog-track" aria-hidden="true">
               <div class="prog-fill" id="video-prog-fill"></div>
             </div>
+
             <ul class="chapter-list" id="chapter-list"></ul>
 
             <div class="side-actions">
-              <a class="pill-outline-dark" id="side-download" href="videos/video3-undergraduate.mp4" download>Download MP4</a>
-              <a class="pill-primary" id="side-lab" href="interactive-learning.html?level=undergrad">Open in Lab</a>
+              <a class="pill-outline-dark" id="side-download" href="videos/video3-undergraduate.mp4" download>
+                Download MP4
+              </a>
+
+              <a class="pill-primary" id="side-lab" href="interactive-learning.html?level=undergrad">
+                Open in Lab
+              </a>
             </div>
+
           </aside>
+
         </div>
       </div>
     </section>
 
     <section class="chapter-light index-chapter" aria-labelledby="index-title">
+
       <div class="container-wide">
+
         <h2 id="index-title">All Three Lessons</h2>
+
         <div class="lesson-row">
+
           <article class="lesson-tile" id="card-video-1">
-            <div class="tile-meta"><span>Junior School</span><span class="ready">Ready &middot; 3:56</span></div>
+
+            <div class="tile-meta">
+              <span>Junior School</span>
+              <span class="ready">Ready · 3:56</span>
+            </div>
+
             <h3>Let's Explore a Robot Arm</h3>
-            <p>Links, joints, and angles explained visually with an animated arm reaching a cup. Presented by Athar Aidan and Nurul Samehaah.</p>
-            <button type="button" class="pill-outline-light" data-select="video-1">Play Video 1</button>
+
+            <p>
+              Links, joints, and angles explained visually with an animated arm reaching a cup. Presented by Athar Aidan and Nurul Samehaah.
+            </p>
+
+            <button type="button" class="pill-outline-light" data-select="video-1">
+              Play Video 1
+            </button>
+
           </article>
 
           <article class="lesson-tile" id="card-video-2">
-            <div class="tile-meta"><span>High School</span><span class="pend">Pending MP4</span></div>
+
+            <div class="tile-meta">
+              <span>High School</span>
+              <span class="ready">Ready</span>
+            </div>
+
             <h3>Angles &amp; Trigonometry</h3>
-            <p>Connects link lengths and joint angles to sine and cosine right-triangle equations for computing hand coordinates.</p>
-            <button type="button" class="pill-outline-light" data-select="video-2">Preview Outline</button>
+
+            <p>
+              Connects link lengths and joint angles to sine and cosine right-triangle equations for computing hand coordinates.
+            </p>
+
+            <button type="button" class="pill-outline-light" data-select="video-2">
+              Play Video 2
+            </button>
+
           </article>
 
           <article class="lesson-tile is-current" id="card-video-3">
-            <div class="tile-meta"><span>Undergraduate</span><span class="ready">Ready &middot; 4:20</span></div>
+
+            <div class="tile-meta">
+              <span>Undergraduate</span>
+              <span class="ready">Ready · 4:20</span>
+            </div>
+
             <h3>Transformation Matrices</h3>
-            <p>3&times;3 homogeneous matrices, frame chaining, worked examples, coding mistakes, and bilingual EN/BM captions.</p>
-            <button type="button" class="pill-outline-light" data-select="video-3">Play Video 3</button>
+
+            <p>
+              3x3 homogeneous matrices, frame chaining, worked examples, coding mistakes, and bilingual EN/BM captions.
+            </p>
+
+            <button type="button" class="pill-outline-light" data-select="video-3">
+              Play Video 3
+            </button>
+
           </article>
+
         </div>
       </div>
     </section>
+
   </main>
 
   <footer class="site-footer">
+
     <div class="footer-inner">
+
       <div class="footer-brand">
         <strong>2D Robot Arm</strong>
         <span>UPM CSC4702-2 Robotics System Development</span>
       </div>
+
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="index.html">Home</a>
         <a href="video-gallery.html">Video Gallery</a>
         <a href="interactive-learning.html">Interactive Lab</a>
         <a href="reflection.html">Reflection</a>
       </nav>
+
     </div>
   </footer>
 
   <script src="assets/site.js"></script>
+
   <script>
     (function () {
+
       "use strict";
 
       var VIDEOS = {
+
         "video-1": {
           badge: "Video 1 | Junior School",
           duration: "3:56",
@@ -516,13 +614,14 @@
           desc: "Introduces junior school students (ages 13 to 15) to links, joints, and angles using a simple animated arm reaching a cup with no maths. Presented by Athar Aidan and Nurul Samehaah.",
           src: "videos/video1-junior-school.mp4",
           labHref: "interactive-learning.html?level=junior",
-          chapterLabel: "Suggested Stops",
+          chapterLabel: "Jump to Chapter",
           chapters: [
             { t: 0, label: "Introduction & Robot Parts" },
             { t: 75, label: "Links, Joints, and Turning" },
             { t: 155, label: "Reaching for the Cup" }
           ]
         },
+
         "video-2": {
           badge: "Video 2 | High School",
           duration: "3-5 min",
@@ -530,14 +629,14 @@
           desc: "Connects link lengths and joint angles to right-triangle sine and cosine equations so students can calculate the hand coordinates (x, y) by hand.",
           src: "videos/video2-high-school.mp4",
           labHref: "interactive-learning.html?level=highschool",
-          chapterLabel: "Planned Topics",
-          pendingOnly: true,
+          chapterLabel: "Jump to Chapter",
           chapters: [
             { t: 0, label: "Link Lengths & Coordinate Axes" },
             { t: 60, label: "Right-Triangle Projection (cos, sin)" },
             { t: 140, label: "Adding Link 1 and Link 2 Coordinates" }
           ]
         },
+
         "video-3": {
           badge: "Video 3 | Undergraduate",
           duration: "4:20",
@@ -550,34 +649,48 @@
             { t: 0, label: "Hook & 5-Link Scaling" },
             { t: 31, label: "3x3 Matrix Anatomy" },
             { t: 76, label: "Frame Chaining (T01 * T12)" },
-            { t: 111, label: "Worked Example (60\u00B0, 30\u00B0)" },
+            { t: 111, label: "Worked Example (60°, 30°)" },
             { t: 161, label: "Two Common Coding Mistakes" },
             { t: 213.5, label: "Simulator Verification" },
             { t: 247, label: "Closing Summary" }
           ]
         }
+
       };
 
       var videoEl = document.getElementById("active-video");
       var sourceEl = document.getElementById("active-source");
       var pendingPanel = document.getElementById("pending-panel");
+
       var sideBadge = document.getElementById("side-badge");
       var sideDuration = document.getElementById("side-duration");
       var sideTitle = document.getElementById("side-title");
       var sideDesc = document.getElementById("side-desc");
+
       var sideDownload = document.getElementById("side-download");
       var sideLab = document.getElementById("side-lab");
+
       var chapterHeading = document.getElementById("chapter-heading");
       var chapterList = document.getElementById("chapter-list");
       var progFill = document.getElementById("video-prog-fill");
-      var tabs = Array.prototype.slice.call(document.querySelectorAll(".aud-btn"));
-      var selectBtns = Array.prototype.slice.call(document.querySelectorAll("[data-select]"));
+
+      var tabs = Array.prototype.slice.call(
+        document.querySelectorAll(".aud-btn")
+      );
+
+      var selectBtns = Array.prototype.slice.call(
+        document.querySelectorAll("[data-select]")
+      );
+
       var activeKey = "video-3";
       var activeChapters = [];
       var lockUntil = 0;
 
       function formatTime(sec) {
-        var s = Math.floor(sec), m = Math.floor(s / 60), r = s % 60;
+        var s = Math.floor(sec);
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+
         return m + ":" + (r < 10 ? "0" : "") + r;
       }
 
@@ -588,25 +701,34 @@
       }
 
       function setActiveChapterByIndex(idx) {
-        var btns = Array.prototype.slice.call(chapterList.querySelectorAll(".chapter-btn"));
-        btns.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+        var btns = Array.prototype.slice.call(
+          chapterList.querySelectorAll(".chapter-btn")
+        );
+
+        btns.forEach(function (b, i) {
+          b.classList.toggle("is-active", i === idx);
+        });
       }
 
       function renderChapters(data) {
+
         chapterHeading.textContent = data.chapterLabel;
         chapterList.innerHTML = "";
+
         activeChapters = data.chapters;
+
         data.chapters.forEach(function (ch, idx) {
+
           var li = document.createElement("li");
           var btn = document.createElement("button");
+
           btn.type = "button";
-          btn.className = "chapter-btn" + (idx === 0 && !data.pendingOnly ? " is-active" : "");
+          btn.className = "chapter-btn" + (idx === 0 ? " is-active" : "");
           btn.dataset.time = String(ch.t);
-          btn.disabled = Boolean(data.pendingOnly);
 
           var tSpan = document.createElement("span");
           tSpan.className = "chapter-time tabular";
-          tSpan.textContent = data.pendingOnly ? "0" + (idx + 1) : formatTime(ch.t);
+          tSpan.textContent = formatTime(ch.t);
 
           var lSpan = document.createElement("span");
           lSpan.textContent = ch.label;
@@ -614,99 +736,177 @@
           btn.appendChild(tSpan);
           btn.appendChild(lSpan);
 
-          if (!data.pendingOnly) {
-            btn.addEventListener("click", function () {
-              showPending(false);
-              // Update active state & progress bar immediately so UI responds even while seeking
-              setActiveChapterByIndex(idx);
-              lockUntil = Date.now() + 1400;
-              var estDur = videoEl.duration > 0 ? videoEl.duration : 260;
-              progFill.style.transform = "scaleX(" + Math.min(ch.t / estDur, 1).toFixed(4) + ")";
+          btn.addEventListener("click", function () {
 
-              function performSeek() {
-                try {
-                  videoEl.currentTime = ch.t;
-                  var p = videoEl.play();
-                  if (p && typeof p.catch === "function") p.catch(function () {});
-                } catch (err) {}
+            showPending(false);
+
+            setActiveChapterByIndex(idx);
+
+            lockUntil = Date.now() + 1400;
+
+            var estDur = videoEl.duration > 0
+              ? videoEl.duration
+              : 260;
+
+            progFill.style.transform =
+              "scaleX(" + Math.min(ch.t / estDur, 1).toFixed(4) + ")";
+
+            function performSeek() {
+              try {
+                videoEl.currentTime = ch.t;
+
+                var p = videoEl.play();
+
+                if (p && typeof p.catch === "function") {
+                  p.catch(function () {});
+                }
+
+              } catch (err) {
+                console.error("Unable to seek video:", err);
               }
-              if (videoEl.readyState >= 1) {
+            }
+
+            if (videoEl.readyState >= 1) {
+              performSeek();
+            } else {
+
+              videoEl.addEventListener("loadedmetadata", function once() {
+                videoEl.removeEventListener("loadedmetadata", once);
                 performSeek();
-              } else {
-                videoEl.addEventListener("loadedmetadata", function once() {
-                  videoEl.removeEventListener("loadedmetadata", once);
-                  performSeek();
-                });
-                videoEl.load();
-              }
-            });
-          }
+              });
+
+              videoEl.load();
+            }
+
+          });
 
           li.appendChild(btn);
           chapterList.appendChild(li);
+
         });
       }
 
       function loadVideo(key, updateHash) {
+
         var data = VIDEOS[key];
+
         if (!data) return;
+
         activeKey = key;
         lockUntil = 0;
 
-        tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.video === key ? "true" : "false"); });
+        tabs.forEach(function (t) {
+          t.setAttribute(
+            "aria-selected",
+            t.dataset.video === key ? "true" : "false"
+          );
+        });
+
         ["video-1", "video-2", "video-3"].forEach(function (id) {
+
           var card = document.getElementById("card-" + id);
-          if (card) card.classList.toggle("is-current", id === key);
+
+          if (card) {
+            card.classList.toggle("is-current", id === key);
+          }
+
         });
 
         sideBadge.textContent = data.badge;
         sideDuration.textContent = data.duration;
         sideTitle.textContent = data.title;
         sideDesc.textContent = data.desc;
+
         sideDownload.href = data.src;
         sideLab.href = data.labHref;
+
         progFill.style.transform = "scaleX(0)";
+
         renderChapters(data);
 
-        if (data.pendingOnly) {
-          videoEl.pause();
-          showPending(true);
-        } else {
-          showPending(false);
-          if (sourceEl.getAttribute("src") !== data.src) {
-            sourceEl.setAttribute("src", data.src);
-            videoEl.load();
-          }
+        showPending(false);
+
+        // Stop the previous video before loading another video.
+        videoEl.pause();
+
+        if (sourceEl.getAttribute("src") !== data.src) {
+          sourceEl.setAttribute("src", data.src);
+          videoEl.load();
         }
-        if (updateHash) history.replaceState(null, "", "#" + key);
+
+        if (updateHash) {
+          history.replaceState(null, "", "#" + key);
+        }
+
       }
 
       videoEl.addEventListener("timeupdate", function () {
-        if (VIDEOS[activeKey].pendingOnly || Date.now() < lockUntil) return;
+
+        var data = VIDEOS[activeKey];
+
+        if (!data || Date.now() < lockUntil) return;
+
         var activeIdx = 0;
+
         for (var i = 0; i < activeChapters.length; i++) {
-          if (videoEl.currentTime >= activeChapters[i].t - 0.5) activeIdx = i;
+
+          if (videoEl.currentTime >= activeChapters[i].t - 0.5) {
+            activeIdx = i;
+          }
+
         }
+
         setActiveChapterByIndex(activeIdx);
-        var ratio = videoEl.duration > 0 ? Math.min(videoEl.currentTime / videoEl.duration, 1) : 0;
+
+        var ratio = videoEl.duration > 0
+          ? Math.min(videoEl.currentTime / videoEl.duration, 1)
+          : 0;
+
         progFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
       });
 
-      videoEl.addEventListener("error", function () { if (activeKey === "video-2") showPending(true); });
-      sourceEl.addEventListener("error", function () { if (activeKey === "video-2") showPending(true); });
+      videoEl.addEventListener("error", function () {
+        showPending(true);
+      });
 
-      tabs.forEach(function (t) { t.addEventListener("click", function () { loadVideo(t.dataset.video, true); }); });
-      selectBtns.forEach(function (b) {
-        b.addEventListener("click", function () {
-          loadVideo(b.dataset.select, true);
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      tabs.forEach(function (t) {
+
+        t.addEventListener("click", function () {
+          loadVideo(t.dataset.video, true);
         });
+
       });
-      document.getElementById("switch-to-v3").addEventListener("click", function () { loadVideo("video-3", true); });
+
+      selectBtns.forEach(function (b) {
+
+        b.addEventListener("click", function () {
+
+          loadVideo(b.dataset.select, true);
+
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+          });
+
+        });
+
+      });
+
+      document.getElementById("switch-to-v3").addEventListener("click", function () {
+        loadVideo("video-3", true);
+      });
 
       var hash = (window.location.hash || "").replace("#", "");
-      loadVideo(VIDEOS[hash] ? hash : "video-3", false);
+
+      loadVideo(
+        VIDEOS[hash] ? hash : "video-3",
+        false
+      );
+
     })();
   </script>
+
 </body>
 </html>
+
