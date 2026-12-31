@@ -1132,7 +1132,7 @@
           <a class="btn-primary" href="#glossary">Explore Glossary</a>
           <a class="btn-secondary" href="#field-notes">Read Field Notes</a>
         </div>
-        <p class="hero-colophon">UPM CSC4702-2 &middot; Website Integration: Rifli Faizullah (218714), Member 6 &middot; 100% offline HTML, CSS, and JavaScript</p>
+        <p class="hero-colophon">UPM CSC4702-2 &middot; Website Integration: Rifli Faizullah (218714), Member 6 &middot; Plain HTML, CSS, and JavaScript that opens without internet</p>
       </div>
 
       <div class="bezel-shell">
@@ -1229,10 +1229,17 @@
       </div>
     </section>
 
+    <section class="reveal-target" aria-labelledby="outreach-heading">
+      <div class="section-intro">
+        <h2 id="outreach-heading">Our Outreach Intent</h2>
+        <p>Our project aims to introduce the fundamentals of forward kinematics to learners from different educational backgrounds through accessible robotics education. We want a visitor who has never studied robotics to see that a robot arm follows rules they can understand. Each visitor can start at the level that suits them and move up when they are ready.</p>
+      </div>
+    </section>
+
     <section class="reveal-target" aria-labelledby="audiences-heading">
       <div class="section-intro">
         <h2 id="audiences-heading">Three Audiences, One Mechanism</h2>
-        <p>Each video introduces the same two-link planar arm using the level of math its viewers already trust.</p>
+        <p>Each video introduces a two-link planar arm reaching for a cup, using the level of math its viewers already trust.</p>
       </div>
 
       <div class="audience-asymmetric">
@@ -1254,7 +1261,7 @@
           <article class="audience-plate">
             <span class="tier-index">01 &middot; Video 1, Beginner</span>
             <h3>Junior School (Ages 13 to 15)</h3>
-            <p>Physical demonstrations and everyday reach examples show how links and joints cooperate to move a hand toward a target without introducing equations.</p>
+            <p>An animated two-link arm and short clips of real robots show how links and joints work together to move a hand toward a cup, without any calculations.</p>
           </article>
 
           <article class="audience-plate">
@@ -1364,7 +1371,17 @@
         <h3>Matching depth across three levels</h3>
         <p>Explaining the same two-link arm to junior school students, high school students, and undergraduates without losing technical accuracy required strict scoping. Separating physical reach, trigonometry, and matrix multiplication into three progressive videos kept each lesson focused.</p>
         <h3>Coordinating six members offline</h3>
-        <p>Splitting three videos, four HTML pages, and bilingual subtitles across six teammates risked mismatched angles and broken paths. Standardising on <code>a1 = 10</code>, <code>a2 = 7</code>, degree inputs, relative <code>q2</code>, and shared offline code kept every deliverable consistent.</p>
+        <p>Splitting three videos, four HTML pages, and bilingual subtitles across six teammates risked mismatched angles and broken paths. Standardising on degree inputs, relative <code>q2</code>, one colour scheme for the arm and shared offline code kept the deliverables consistent, and the website and Video 3 share one arm (<code>a1 = 10</code>, <code>a2 = 7</code>).</p>
+      </div>
+
+      <div class="notes-col">
+        <h2>Junior School Reflection</h2>
+        <p>For viewers aged 13 to 15 we left out calculations. The video uses the words shoulder, elbow and hand, and follows one arm as it reaches for a cup. Captions on screen repeat the narration. We learned that leaving things out is harder than adding them, because every sentence had to work without a number.</p>
+      </div>
+
+      <div class="notes-col">
+        <h2>High School Reflection</h2>
+        <p>High school viewers already know sine and cosine, so we used them. The arm sits on a grid, each link becomes a right triangle, and adding the horizontal and vertical parts gives the position of the hand. We worked one example slowly and then checked an easy case, so viewers can test the method themselves.</p>
       </div>
 
       <div class="notes-col">
@@ -1399,11 +1416,11 @@
             <span class="team-role">210071 &middot; Member 2: Video 1 &amp; Video Gallery</span>
           </li>
           <li>
-            <span class="team-name">Fadhie Zen</span>
+            <span class="team-name">Fadhie Raihan Malano Zen</span>
             <span class="team-role">Member 3: Video 2 &amp; Interactive Simulation</span>
           </li>
           <li>
-            <span class="team-name">Maryam</span>
+            <span class="team-name">Maryam Rizkha Rahmanisa</span>
             <span class="team-role">Member 4: Video 2 &amp; Educational Content</span>
           </li>
           <li>
@@ -1425,6 +1442,8 @@
           <li>Siciliano, B., Sciavicco, L., Villani, L., &amp; Oriolo, G. (2009). <em>Robotics: Modelling, Planning and Control</em>. Springer.</li>
           <li>MDN Web Docs. <em>HTML, CSS, SVG, and JavaScript documentation</em>. Mozilla.</li>
           <li>CSC4702-2 Lecture Notes: <em>Forward Kinematics and Homogeneous Transformation Matrices</em>. Universiti Putra Malaysia (UPM).</li>
+          <li>Kinova. <em>Robot puts cans in the recycling bin | Kinova Gen3 research</em> [Video]. YouTube. Creative Commons Attribution (CC BY). Clip used in Video 1. <a href="https://www.youtube.com/watch?v=NU0i_3ZKaDI">youtube.com/watch?v=NU0i_3ZKaDI</a></li>
+          <li>Ewert, D. <em>Autonomous product driven assembly by two collaborating industrial robots</em> [Video]. YouTube. Creative Commons Attribution (CC BY). Clip used in Video 1. <a href="https://www.youtube.com/watch?v=V2eI6KeHUM0">youtube.com/watch?v=V2eI6KeHUM0</a></li>
         </ol>
       </div>
     </section>
@@ -1637,7 +1656,7 @@
         } else if (q1Deg === 60 && q2Deg === 30) {
           noteEl.textContent = "With q1 + q2 = 90\u00b0, Link 2 points straight up along +y, adding 7 units directly to y2.";
         } else if (q1Deg === 30 && q2Deg === 45) {
-          noteEl.textContent = "Combined heading is 75\u00b0, matching the Assignment 1 guide diagram at (10.47, 11.76).";
+          noteEl.textContent = "Combined heading is 75\u00b0, matching the second worked example in Video 3 at (10.47, 11.76).";
         } else {
           noteEl.textContent = "Live pose stays inside the reachable annulus (3 \u2264 r \u2264 17). Press Wrong: T12\u00b7T01 to compare.";
         }
