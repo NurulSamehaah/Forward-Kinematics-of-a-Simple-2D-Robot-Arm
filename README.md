@@ -1,86 +1,86 @@
-# Forward-Kinematics-of-a-Simple-2D-Robot-Arm
-SC4702 Robotics Education Project
-# CSC4702 – Forward Kinematics of a Simple 2D Robot Arm
+# CSC4702-2 – Forward Kinematics of a Simple 2D Robot Arm
 
 ## Project Overview
 
-This project focuses on introducing the concept of **Forward Kinematics of a Simple 2D Robot Arm** through educational videos and interactive learning activities.
+This project introduces the concept of **Forward Kinematics of a Simple 2D Robot Arm** through educational videos and interactive learning activities tailored for junior school, high school, and undergraduate students.
 
-The project aims to make robotics concepts easier to understand for different audiences, including junior school students, high school students, and undergraduate students.
-
-A learning website is developed to provide educational materials, video demonstrations, and interactive activities that support the learning process.
+The accompanying static website brings together the educational content, video demonstrations, interactive simulation, and project reflections in one offline-ready package.
 
 ## Project Objectives
 
 1. Introduce the basic components and movements of a 2D robot arm.
 2. Explain the relationship between links, joints, and joint angles.
-3. Demonstrate the concept of Forward Kinematics using educational videos.
-4. Provide interactive learning activities to improve understanding of robotic arm movements.
-5. Present robotics concepts according to different educational levels.
+3. Demonstrate Forward Kinematics through educational videos tailored to each level.
+4. Provide interactive learning activities to reinforce understanding of robotic arm movements.
+5. Present robotics concepts progressively across different educational levels.
 
 ## Target Audiences
 
-| Audience | Learning Focus |
-|---|---|
-| Junior School | Introduction to robot arms, links, joints, and basic movements |
-| High School | Joint angles, link lengths, and basic mathematical concepts |
-| Undergraduate | Forward Kinematics and homogeneous transformation matrices |
+| Audience | Video File | Learning Focus |
+|---|---|---|
+| Junior School | `videos/video1-junior-school.mp4` | Introduction to robot arms, links, joints, and basic movements |
+| High School | `videos/video2-high-school.mp4` | Joint angles, link lengths, and basic mathematical concepts |
+| Undergraduate | `videos/video3-undergraduate.mp4` | Forward Kinematics and homogeneous transformation matrices |
 
 ## Website Pages
 
-The learning website consists of four main pages:
+The website consists of four main pages:
 
-1. **Home** – Introduction, project overview, and learning objectives.
-2. **Video Gallery** – Educational videos for the three target audiences.
-3. **Interactive Learning** – Interactive activities and robotic arm simulation.
-4. **Reflection** – Learning reflections and project outcomes.
+1. **Home (`index.html`)** – Introduction, project overview, and learning objectives.
+2. **Video Gallery (`video-gallery.html`)** – Educational videos for the three target audiences.
+3. **Interactive Learning (`interactive-learning.html`)** – Interactive activities and 2D robotic arm simulation (powered by `interactive.js`).
+4. **Reflection (`reflection.html`)** – Learning reflections, comparisons, and project acknowledgments.
+
+## How to View Locally
+
+1. Clone this repository, or click **Code → Download ZIP** and **extract the entire archive first** (keep all files and the `assets/` and `videos/` folders together).
+2. Open `index.html` directly in a web browser—no build tools or internet connection are required.
 
 ## Technologies Used
 
-- HTML
-- CSS
-- JavaScript
-- GitHub
-- GitHub Pages
+- HTML5, CSS3, and Vanilla JavaScript
+- Git & GitHub
 
 ## Team Contributions
 
-This project is developed collaboratively by group members. Each member is responsible for specific educational content, videos, website components, or technical implementation.
+Developed collaboratively by Group 2:
+
+| Member | Assigned Role |
+|---|---|
+| Member 1 | Video 1 & Home Page |
+| Member 2 | Video 1 & Video Gallery |
+| Member 3 | Video 2 & Interactive Simulation |
+| Member 4 | Video 2 & Educational Content |
+| Member 5 | Video 3 & Reflection Page |
+| Member 6 | Video 3 & Website Integration |
 
 ## Project Structure
 
 ```text
-csc4702-scara-arm/
-│
-├── index.html
-├── video-gallery.html
-├── interactive-learning.html
-├── reflection.html
-│
-├── css/
-│   └── style.css
-│
-├── js/
-│   └── script.js
-│
-├── images/
-│
+Forward-Kinematics-of-a-Simple-2D-Robot-Arm/
+├── assets/
+│   ├── site.css
+│   └── site.js
 ├── videos/
-│
+│   ├── video1-junior-school.mp4
+│   ├── video2-high-school.mp4
+│   └── video3-undergraduate.mp4
+├── index.html
+├── interactive-learning.html
+├── interactive.js
+├── reflection.html
+├── video-gallery.html
 └── README.md
 ```
 
-*Note: The project structure may be updated as development progresses.*
-
 ## Project Status
 
-Currently under development.
+Completed. All four website pages and three educational videos are integrated on the `main` branch.
 
-## Course Information
+## Course Information & Acknowledgment
 
-**Course:** CSC4702 – Robotics Education Project
+- **Course:** CSC4702-2 – Robotics System Development
+- **Project Topic:** Forward Kinematics of a Simple 2D Robot Arm
+- **Institution:** Universiti Putra Malaysia (UPM)
 
-**Project Topic:** Forward Kinematics of a Simple 2D Robot Arm
-
-**Institution:** Universiti Putra Malaysia (UPM)
-
+Created for educational purposes at Universiti Putra Malaysia. We thank **Ts. Dr. Nazleen Syahira binti Mohd Suhaimi** for her guidance throughout this project.
