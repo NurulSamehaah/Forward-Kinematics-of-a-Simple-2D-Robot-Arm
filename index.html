@@ -181,6 +181,22 @@
       max-width: 34ch;
     }
 
+    .objectives-list {
+      margin-top: 56px;
+    }
+
+    .objectives-list ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.96rem;
+      line-height: 1.56;
+      color: var(--muted-on-light);
+    }
+
+    .objectives-list li + li {
+      margin-top: 8px;
+    }
+
     /* Chapter 3: Dark Pinned Kinematic Scroll Story */
     .story-chapter {
       padding: 112px 0 128px;
@@ -448,6 +464,43 @@
       transform: translateY(0);
     }
 
+    /* Team list, on the same light background as the lesson slices */
+    .team-chapter {
+      padding: 0 0 128px;
+    }
+
+    .team-grid {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .team-card {
+      padding: 24px 30px;
+      border-radius: var(--radius-panel);
+      background: var(--surface-light);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .team-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 1.14rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-on-light);
+    }
+
+    .team-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--muted-on-light);
+    }
+
     /* Chapter 5: Dark Closing Studio Split */
     .closing-chapter {
       padding: 120px 0 128px;
@@ -495,6 +548,10 @@
       .story-grid,
       .closing-split {
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .story-pin-wrap {
@@ -552,6 +609,16 @@
       .slices-chapter,
       .closing-chapter {
         padding: 76px 0;
+      }
+
+      .team-chapter {
+        padding: 0 0 76px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .team-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   </style>
@@ -668,12 +735,21 @@
           </div>
           <div class="obj-col">
             <h3>One shared arm story</h3>
-            <p>Every lesson uses the exact same two-link arm geometry (a<sub>1</sub> = 10, a<sub>2</sub> = 7) so ideas connect immediately.</p>
+            <p>Every lesson uses the same two-link arm, a blue link and an orange link reaching for a cup, so ideas connect from one level to the next.</p>
           </div>
           <div class="obj-col">
             <h3>Built to touch and test</h3>
             <p>Drag targets, inspect dashed triangles, and toggle coding mistakes inside a live browser simulator.</p>
           </div>
+        </div>
+
+        <div class="obj-col objectives-list">
+          <h3>Our objectives</h3>
+          <ul>
+            <li>Explain forward kinematics at three levels of difficulty.</li>
+            <li>Keep one arm and one cup example across the lessons, so they tell one story.</li>
+            <li>Give viewers a simulation they can try for themselves.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -772,7 +848,7 @@
           <article class="slice" data-slice="1" tabindex="0">
             <div class="slice-top">
               <span>High School</span>
-              <span>Pending MP4</span>
+              <span>3:55</span>
             </div>
             <div class="slice-body">
               <h3>Angles &amp; Trigonometry</h3>
@@ -780,7 +856,7 @@
               <div class="slice-formula">x = a1 cos(q1) + a2 cos(q1 + q2)</div>
             </div>
             <div class="slice-actions">
-              <a class="pill-primary" href="video-gallery.html#video-2">View Status</a>
+              <a class="pill-primary" href="video-gallery.html#video-2">Watch Video 2</a>
               <a class="pill-outline-dark" href="interactive-learning.html?level=highschool">Trig Lab</a>
             </div>
           </article>
@@ -801,6 +877,43 @@
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="chapter-light team-chapter" aria-labelledby="team-title">
+      <div class="container-wide">
+        <div class="slices-head">
+          <h2 id="team-title">Our team</h2>
+          <p>CSC4702 Robotics System Development, Universiti Putra Malaysia. Group 2.</p>
+        </div>
+
+        <ul class="team-grid">
+          <li class="team-card">
+            <h3>Syafi Athar Aidan</h3>
+            <p>Video 1 &amp; Home Page</p>
+          </li>
+          <li class="team-card">
+            <h3>Nurul Samehaah binti Nordin</h3>
+            <p>Video 1 &amp; Video Gallery</p>
+          </li>
+          <li class="team-card">
+            <h3>Fadhie Raihan Malano Zen</h3>
+            <p>Video 2 &amp; Interactive Simulation</p>
+          </li>
+          <li class="team-card">
+            <h3>Maryam Rizkha Rahmanisa</h3>
+            <p>Video 2 &amp; Educational Content</p>
+          </li>
+          <li class="team-card">
+            <h3>Aryasatya Dhafa Alif</h3>
+            <p>Video 3 &amp; Reflection Page</p>
+          </li>
+          <li class="team-card">
+            <h3>Rifli Faizullah</h3>
+            <p>Video 3 &amp; Website Integration</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -1042,9 +1155,40 @@
         });
       });
 
+      // Offline fallback: without the GSAP files, choose the story step from the scroll position
+      function startStoryFallback() {
+        var wide = window.matchMedia("(min-width: 961px)");
+        var queued = false;
+
+        function update() {
+          queued = false;
+          if (!wide.matches) return; // below 961px the story buttons choose the step
+          var mid = window.innerHeight / 2, best = 0, bestDist = Infinity;
+          beats.forEach(function (beat, idx) {
+            var r = beat.getBoundingClientRect();
+            var dist = Math.abs((r.top + r.bottom) / 2 - mid);
+            if (dist < bestDist) { bestDist = dist; best = idx; }
+          });
+          setStoryBeat(best);
+        }
+
+        function queue() {
+          if (!queued) { queued = true; requestAnimationFrame(update); }
+        }
+
+        window.addEventListener("scroll", queue, { passive: true });
+        window.addEventListener("resize", queue, { passive: true });
+        update();
+      }
+
       // 4. GSAP ScrollTrigger Keynote Scrub & Beat Activation (progressive enhancement)
       window.addEventListener("load", function () {
-        if (reduceMotion || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") return;
+        // "load" fires after the deferred CDN scripts have either run or failed
+        if (typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
+          startStoryFallback();
+          return;
+        }
+        if (reduceMotion) return;
         var gsap = window.gsap;
         gsap.registerPlugin(window.ScrollTrigger);
 
